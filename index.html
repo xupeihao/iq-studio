@@ -1,0 +1,92 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>IQ Studio · 本地采集数据分析</title>
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <header class="app-header">
+    <div class="brand"><span class="brand-mark">IQ</span><div><h1>IQ Studio</h1><p>FPGA / N6 采集数据分析</p></div></div>
+    <div class="header-actions"><span class="offline-badge">本地离线</span><button id="demo-button" class="button subtle">加载演示</button><button id="import-button" class="button primary">导入数据</button></div>
+  </header>
+  <input id="file-input" type="file" accept=".txt,.bin,.hex" hidden>
+  <div class="workspace">
+    <aside class="sidebar">
+      <section class="side-section format-section">
+        <h2>数据格式</h2>
+        <label class="field">解析模式<select id="data-mode"><option value="iq">I/Q · 当前四通道 V1</option><option value="raw">RAW · 原始 ADC</option></select></label>
+        <div id="raw-settings" hidden>
+          <label class="field">RAW 封装<select id="raw-container"><option value="bare">纯 ADC 数据区</option><option value="v1">V1 外壳 · ADC 载荷</option></select></label>
+          <label class="field">通道数<select id="raw-channels"><option value="1">1 通道</option><option value="2">2 通道</option><option value="4" selected>4 通道</option><option value="8">8 通道</option></select></label>
+          <label class="field">采样字编码 · 每点 2 字节<select id="raw-encoding"><option value="signed16">int16 补码 · 已符号扩展</option><option value="low14">低 14 位补码 · 高两位忽略</option><option value="high14">高 14 位补码 · 低两位忽略</option><option value="offset14">低 14 位偏移二进制</option></select></label>
+          <label class="field">字节顺序<select id="raw-endian"><option value="little">小端 · 低字节在前</option><option value="big">大端 · 高字节在前</option></select></label>
+          <details class="raw-advanced"><summary>排列、头尾与长度设置</summary>
+          <label class="field">通道排列<select id="raw-layout"><option value="interleaved">按组交织 · CH1, CH2…</option><option value="planar">按通道分块 · 全部 CH1 后 CH2…</option></select></label>
+          <div class="paired-fields"><label class="field">跳过头部 / 字节<input id="raw-head" type="number" min="0" step="1" value="0"></label><label class="field">跳过尾部 / 字节<input id="raw-tail" type="number" min="0" step="1" value="0"></label></div>
+          <label class="field">预期组数 · 0 表示未知<input id="raw-expected" type="number" min="0" step="1" value="0"></label>
+          </details>
+          <p class="side-note">RAW 格式由 FPGA 联调约定，此处不自动猜测。纯数据导入视为一个连续片段；预期组数可帮助发现整组缺失。</p>
+        </div>
+        <button id="reparse-button" class="button compact" disabled>按此格式重新解析</button>
+      </section>
+      <section class="side-section"><h2>数据文件</h2><button id="drop-zone" class="drop-zone"><span class="drop-symbol">＋</span><strong>拖入采集文件</strong><span>或点击选择 TXT / BIN</span></button><p id="file-name" class="file-name">尚未导入文件</p><label class="field">当前帧<select id="frame-select" disabled><option>等待数据</option></select></label><p id="source-label" class="side-note">支持助手保存的 UDP HEX 记录与原始 V1 帧。</p></section>
+      <section class="side-section"><h2>查看通道</h2><div class="channel-picker" id="channel-picker" aria-label="查看通道"><button data-channel="0" class="selected" aria-pressed="true">CH1</button><button data-channel="1" aria-pressed="false">CH2</button><button data-channel="2" aria-pressed="false">CH3</button><button data-channel="3" aria-pressed="false">CH4</button></div><label class="field" id="measure-field">显示内容<select id="measure"><option value="iq">I 与 Q</option><option value="amplitude">幅度 √(I² + Q²)</option></select></label><label class="check-field" id="blank-field"><input id="show-blank" type="checkbox">显示预热无效组</label></section>
+      <section class="side-section"><h2>横轴设置</h2><label class="field">横轴单位<select id="x-unit"><option value="sample">组序号</option><option value="time">时间 / ms</option></select></label><label class="field"><span id="rate-label">I/Q 采样率 · 组/s</span><input id="sample-rate" type="number" value="500000" min="1" max="1000000000" step="1000"></label><p id="rate-note" class="side-note">采样率为手动设置，V1 帧不携带此字段。当前 N6 测试为 500000 组/s。</p></section>
+      <section class="side-section" id="voltage-settings" hidden>
+        <h2>ADC 纵轴</h2>
+        <label class="field">显示单位<select id="raw-unit"><option value="code">ADC 整数码值</option><option value="mv">ADC 端等效电压 / mV</option><option value="v">ADC 端等效电压 / V</option></select></label>
+        <label class="field">ADC 差分满量程 / Vpp<input id="full-scale" type="number" min="0.001" max="100" step="0.1" value="2"></label>
+        <p class="side-note">14 位：mV = 码值 × Vpp × 1000 / 16384。默认 2 Vpp 为 AFE5812 标称 ADC 满量程，不是外部参考脚电压，也不是传感器输入满量程；未补偿 LNA/PGA/TVG 增益。</p>
+      </section>
+      <div class="privacy-note"><span>数据留在本机</span><p>无需安装、无需联网。文件只在当前浏览器内解析。</p></div>
+    </aside>
+    <main class="main-content">
+      <div class="page-heading"><div><p class="eyebrow">CAPTURE WORKSPACE</p><h2 id="page-title">把原始数据，看成波形。</h2><p id="page-subtitle">导入一帧采集数据，查看四路 I/Q、幅度和噪声统计。</p></div><div id="frame-state" class="state-badge empty">等待文件</div></div>
+      <div id="message" class="message" role="status" hidden></div>
+      <section class="metrics" aria-label="当前帧信息"><div><span>PING 编号</span><strong id="metric-ping">—</strong></div><div><span>有效 / 总组数</span><strong id="metric-groups">—</strong></div><div><span>原始帧大小</span><strong id="metric-bytes">—</strong></div><div><span>预热 / 饱和标记</span><strong id="metric-quality">—</strong></div></section>
+      <section class="plot-panel">
+        <div class="plot-heading"><div><h3 id="plot-title">CH1 · I / Q</h3><p id="plot-description">纵轴为 FPGA 输出整数码值</p></div><div class="plot-tabs" aria-label="图表布局"><button id="single-view" class="active" aria-pressed="true">单通道</button><button id="compare-view" aria-pressed="false">四路对比</button></div></div>
+        <div class="plot-controls"><div class="scale-controls"><label>纵轴<select id="y-mode"><option value="auto">自适应</option><option value="full">最大 Y 轴 · 满量程</option><option value="manual">手动范围</option></select></label><label>最小<input id="y-min" type="number" step="any" value="-12" disabled></label><label>最大<input id="y-max" type="number" step="any" value="12" disabled></label></div><div class="zoom-controls"><button id="zoom-in" class="icon-button" aria-label="放大横轴">＋</button><button id="zoom-out" class="icon-button" aria-label="缩小横轴">−</button><button id="fit-button" class="button compact">全帧</button></div></div>
+        <div id="plots" class="plots"><div class="plot-wrap"><canvas id="main-canvas" aria-label="I/Q 波形图"></canvas><div class="canvas-empty"><span class="empty-wave">∿</span><strong>等待第一帧数据</strong><p>可导入刚才保存的收包记录，或加载模拟演示。</p></div></div></div>
+        <div class="plot-bottom"><span id="hover-readout">滚轮缩放横轴 · 按住拖动平移</span><span class="legend"><i class="legend-i"></i><span id="legend-i-label">I 实线</span><i class="legend-q"></i><span id="legend-q-label">Q 虚线</span></span></div>
+        <div class="range-controls"><label>起始组<input id="range-start" type="number" min="0" value="0" disabled></label><label>显示组数<input id="range-count" type="number" min="1" value="4000" disabled></label><input id="pan-range" type="range" min="0" max="1" value="0" disabled aria-label="移动显示窗口"><output id="range-description">—</output></div>
+      </section>
+      <section class="stats-panel fft-panel" aria-label="FFT 频谱分析">
+        <div class="section-heading"><div><h3 id="fft-title">FFT 频谱</h3><p>跟随左侧选中的通道，实信号单边幅度谱。</p></div><button id="fft-export" class="button compact" disabled>导出频谱 CSV</button></div>
+        <div class="fft-controls">
+          <label class="field">分析范围<select id="fft-scope"><option value="full">完整有效数据</option><option value="visible">时域当前查看范围</option></select></label>
+          <label class="field">最多分析点数<select id="fft-size"><option value="0">自动 · 上限 262144</option><option value="1024">1024</option><option value="4096">4096</option><option value="16384">16384</option><option value="65536">65536</option><option value="262144">262144</option></select></label>
+          <label class="field">窗函数<select id="fft-window"><option value="hann">Hann 窗</option><option value="rectangular">矩形窗</option></select></label>
+          <label class="field" id="fft-component-field">I/Q 分量<select id="fft-component"><option value="i">I 分量</option><option value="q">Q 分量</option></select></label>
+          <label class="field">纵轴<select id="fft-unit"><option value="dbfs">幅度 / dBFS</option><option value="code">码值 / 峰值</option><option value="mv">ADC 端 mV / 峰值</option><option value="v">ADC 端 V / 峰值</option></select></label>
+          <label class="field">参考频率 / kHz<input id="fft-reference" type="number" min="0" value="501" step="1"></label>
+          <label class="check-field"><input id="fft-remove-dc" type="checkbox" checked>去掉直流均值</label>
+        </div>
+        <div class="fft-range"><label>下限 / kHz<input id="fft-x-min" type="number" min="0" value="0" step="10"></label><label>上限 / kHz · 0 为自动<input id="fft-x-max" type="number" min="0" value="0" step="10"></label><button id="fft-full-range" class="button compact">全频段</button><button id="fft-reference-range" class="button compact" disabled>参考附近</button></div>
+        <div class="fft-range fft-y-controls"><label>Y 轴范围<select id="fft-y-mode"><option value="auto">自适应</option><option value="full">最大 Y 轴 · 满量程</option><option value="manual">手动范围</option></select></label><label>最小<input id="fft-y-min" type="number" step="any" value="-120" disabled></label><label>最大<input id="fft-y-max" type="number" step="any" value="0" disabled></label></div>
+        <div id="fft-error" class="fft-note" role="status">导入数据后自动计算；至少需要 16 个连续有效采样点。</div>
+        <div id="fft-results" hidden>
+          <div class="fft-metrics"><div><span>最强交流峰 · 插值估计</span><strong id="fft-peak">—</strong></div><div><span>有效点数 / FFT 点数</span><strong id="fft-points">—</strong></div><div><span>FFT 频点间隔</span><strong id="fft-spacing">—</strong></div><div><span id="fft-target-label">参考频率处幅度</span><strong id="fft-target">—</strong></div></div>
+          <p id="fft-description" class="fft-note"></p>
+          <div class="fft-chart"><canvas id="fft-canvas" aria-label="FFT 频谱图"></canvas></div>
+          <div class="plot-bottom"><span id="fft-hover">移动鼠标查看频点幅度</span><span>蓝线：频谱 · 绿点：最强峰 · 橙色虚线：参考频率</span></div>
+          <p id="fft-assessment" class="fft-note"></p>
+          <div class="table-wrap"><table><thead><tr><th>谱峰</th><th>频率 · 插值估计</th><th>幅度 / dBFS</th><th>相对最强峰</th><th>频点码值 / 峰值</th></tr></thead><tbody id="fft-peaks"></tbody></table></div>
+        </div>
+        <p class="fft-note">频率按左侧采样率换算。峰值幅度按窗函数相干增益校正；单频不落在频点上仍有栅栏误差。非 2 次幂长度补零计算，补零和谱峰插值不增加真实分辨能力。BLANK 不拼接，取最长连续有效段。dBFS 的 0 dB 对应 RAW 的 8192 码峰值或 I/Q 分量的 32768 码峰值，不是传感器端 dBV。</p>
+      </section>
+      <section class="stats-panel"><div class="section-heading"><div><h3 id="stats-title">四通道统计</h3><p id="stats-note">按全帧有效组计算，始终排除 BLANK 预热数据。</p></div><div class="export-actions"><button id="export-bin" class="button compact" disabled>导出 BIN</button><button id="export-csv" class="button compact" disabled>导出 CSV</button></div></div><div class="table-wrap"><table><thead><tr id="stats-head"><th>通道</th><th>I 范围</th><th>Q 范围</th><th>I 均值</th><th>Q 均值</th><th>I RMS</th><th>Q RMS</th></tr></thead><tbody id="stats-body"><tr><td colspan="7" class="table-empty">导入后显示统计结果</td></tr></tbody></table></div></section>
+      <details class="data-details"><summary id="data-summary">查看当前窗口的原始 I/Q 数值</summary><p>最多显示当前窗口前 100 组；完整数据使用 CSV 导出。BLANK=1 的组不参与统计。数值表和 CSV 保留整数码值。</p><div class="table-wrap"><table><thead><tr id="data-head"><th>组序号</th><th>BLANK</th><th>I0</th><th>Q0</th><th>I1</th><th>Q1</th><th>I2</th><th>Q2</th><th>I3</th><th>Q3</th></tr></thead><tbody id="data-body"></tbody></table></div></details>
+      <footer class="app-footer"><span id="format-footer">FPGA V1 · 四通道 · int16 little-endian</span><span id="integrity-footer">格式与长度检查不等于 CRC 校验；当前协议无 CRC。</span></footer>
+    </main>
+  </div>
+  <script src="parser.js"></script>
+  <script src="raw-parser.js"></script>
+  <script src="plot.js"></script>
+  <script src="fft.js"></script>
+  <script src="fft-panel.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>

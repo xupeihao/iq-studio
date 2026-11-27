@@ -1,0 +1,1171 @@
+<!doctype html>
+<!--
+MIT License
+
+Copyright (c) 2026 xupeihao
+
+Permission is hereby granted, free of charge, to any person obtaining a copy
+of this software and associated documentation files (the "Software"), to deal
+in the Software without restriction, including without limitation the rights
+to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
+copies of the Software, and to permit persons to whom the Software is
+furnished to do so, subject to the following conditions:
+
+The above copyright notice and this permission notice shall be included in all
+copies or substantial portions of the Software.
+
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
+OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
+SOFTWARE.
+
+-->
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>IQ Studio · 本地采集数据分析</title>
+  <style>
+:root{color-scheme:dark;--bg:#0c121b;--panel:#111b28;--surface:#152233;--border:#253449;--text:#e5edf6;--muted:#9baec4;--cyan:#52dcc8;--orange:#ffb363;--blue:#78aefb;--red:#ff999d;font:16px/1.5 "Segoe UI","Microsoft YaHei",sans-serif}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--text)}button,input,select{font:inherit}button{cursor:pointer}button:disabled,input:disabled,select:disabled{opacity:.45;cursor:default}button:focus-visible,input:focus-visible,select:focus-visible,summary:focus-visible{outline:2px solid var(--cyan);outline-offset:3px}button{color:inherit}h1,h2,h3,p{margin:0}button,input,select{border:1px solid var(--border)}input,select{background:#0d1723;color:var(--text);border-radius:7px;padding:8px 10px;min-width:0}select{appearance:none;padding-right:30px;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='8' viewBox='0 0 12 8'%3E%3Cpath d='m1 1 5 5 5-5' fill='none' stroke='%239baec4' stroke-width='1.5'/%3E%3C/svg%3E");background-repeat:no-repeat;background-position:right 10px center}input[type=number]{font-variant-numeric:tabular-nums}input[type=checkbox],input[type=range]{accent-color:var(--cyan)}input[type=range]{padding:0;border:0}
+.app-header{min-height:88px;padding:16px 30px;display:flex;justify-content:space-between;align-items:center;gap:20px;border-bottom:1px solid var(--border);background:#0e1723}.brand{display:flex;align-items:center;gap:13px}.brand-mark{background:var(--cyan);color:#082923;border-radius:11px;padding:9px 11px;font-size:23px;font-weight:700;letter-spacing:-1px}.brand h1{font-size:22px;line-height:1.25;letter-spacing:-.5px}.brand p{font-size:13px;color:var(--muted);margin-top:3px}.header-actions{display:flex;align-items:center;gap:12px}.offline-badge{font-size:13px;color:var(--cyan);border:1px solid #265b56;border-radius:20px;padding:4px 11px}.button{background:var(--surface);padding:9px 15px;border-radius:8px;font-size:14px;font-weight:500;white-space:nowrap}.button:hover:not(:disabled),.icon-button:hover{border-color:#52728d;background:#1b3043}.button.primary{background:var(--cyan);border-color:var(--cyan);color:#09251e}.button.primary:hover{background:#79e7d7}.button.subtle{background:transparent}.button.compact{padding:7px 12px}
+.workspace{display:grid;grid-template-columns:260px minmax(0,1fr);max-width:1920px;margin:auto}.sidebar{border-right:1px solid var(--border);padding:24px 20px;background:#0e1723;display:flex;flex-direction:column;gap:24px}.side-section{display:flex;flex-direction:column;gap:13px}.side-section h2{font-size:14px;font-weight:600;color:#c6d7e9}.drop-zone{display:flex;flex-direction:column;align-items:center;gap:6px;min-height:142px;border:1px dashed #3b586d;border-radius:10px;background:#10212a;color:var(--text);padding:16px 10px}.drop-zone:hover,.drop-zone.dragging{border-color:var(--cyan);background:#14332f}.drop-symbol{font-size:27px;color:var(--cyan);line-height:1}.drop-zone strong{font-size:15px;font-weight:500}.drop-zone>span:last-child{color:var(--muted);font-size:13px}.file-name{font-size:13px;overflow-wrap:anywhere;color:var(--muted)}.field{display:flex;flex-direction:column;gap:6px;font-size:14px;color:var(--muted)}.field input,.field select{width:100%;font-size:14px}.side-note{font-size:12px;line-height:1.7;color:#93a8bd}.channel-picker{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:5px}.channel-picker button{border-radius:6px;padding:8px 2px;background:#152233;font-size:13px;font-weight:500}.channel-picker button.selected{background:#163c38;border-color:#3aa999;color:#8aeee0}.check-field{display:flex;align-items:center;gap:7px;font-size:14px;color:var(--muted)}.privacy-note{margin-top:auto;padding-top:28px;font-size:13px;color:var(--muted)}.privacy-note span{color:#b7cadb}.privacy-note p{font-size:12px;margin-top:6px}
+.main-content{min-width:0;padding:28px 30px 20px}.page-heading{display:flex;justify-content:space-between;align-items:center;gap:14px;margin-bottom:23px}.eyebrow{font-size:11px;letter-spacing:2px;color:var(--cyan);margin-bottom:7px}.page-heading h2{font-size:25px;font-weight:600;letter-spacing:-.5px}.page-heading>div>p:last-child{color:var(--muted);font-size:14px;margin-top:5px}.state-badge{font-size:13px;color:var(--cyan);background:#12352f;border:1px solid #2e5b4f;border-radius:6px;padding:6px 10px;white-space:nowrap}.state-badge.empty{background:var(--surface);color:var(--muted);border-color:var(--border)}.state-badge.warning{background:#3b2a17;color:#ffd299;border-color:#725324}.message{padding:12px 15px;border:1px solid #355d68;border-radius:8px;background:#142b35;color:#b9e2ee;margin-bottom:18px;font-size:14px;overflow-wrap:anywhere}.message.error{border-color:#703d44;background:#351d26;color:#ffbdc1}.metrics{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));margin-bottom:21px;border:1px solid var(--border);border-radius:10px;background:var(--panel)}.metrics>div{padding:15px 19px;border-right:1px solid var(--border);min-width:0}.metrics>div:last-child{border-right:0}.metrics span{display:block;font-size:12px;color:var(--muted);margin-bottom:5px}.metrics strong{font-size:20px;font-weight:500;font-variant-numeric:tabular-nums;white-space:nowrap}
+.plot-panel,.stats-panel{border:1px solid var(--border);border-radius:11px;background:var(--panel);overflow:hidden}.plot-heading,.section-heading{padding:17px 20px;display:flex;align-items:center;justify-content:space-between;gap:14px}.plot-heading h3,.section-heading h3{font-size:17px;font-weight:500}.plot-heading p,.section-heading p{color:var(--muted);font-size:12px;margin-top:4px}.plot-tabs{display:flex;border:1px solid var(--border);padding:3px;border-radius:8px;background:#0d1723}.plot-tabs button{background:transparent;border:0;padding:6px 11px;border-radius:5px;font-size:13px;color:var(--muted)}.plot-tabs button.active{background:#26394e;color:var(--text)}.plot-controls{padding:10px 20px;border-top:1px solid var(--border);border-bottom:1px solid var(--border);display:flex;align-items:center;justify-content:space-between;gap:12px;background:#111e2c;flex-wrap:wrap}.scale-controls,.zoom-controls{display:flex;align-items:center;gap:10px;flex-wrap:wrap}.scale-controls label{display:flex;align-items:center;gap:6px;font-size:13px;color:var(--muted)}.scale-controls input{width:82px;padding:6px 8px;font-size:13px}.scale-controls select{padding-top:6px;padding-bottom:6px;font-size:13px}.icon-button{background:var(--surface);border-radius:6px;width:34px;height:34px;font-size:19px;padding:0}.plots{padding:7px 12px 0}.plot-wrap{position:relative;min-width:0}.plot-wrap canvas{display:block;width:100%;height:390px;touch-action:none;cursor:crosshair}.plots.compare{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}.plots.compare canvas{height:235px}.canvas-empty{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;flex-direction:column;gap:10px;pointer-events:none;background:#111b28d9}.canvas-empty strong{font-size:17px;font-weight:500}.canvas-empty p{font-size:13px;color:var(--muted);text-align:center;padding:0 20px}.empty-wave{font-size:60px;line-height:1;color:#4b737b}.plot-bottom{display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap;padding:2px 20px 13px;font-size:12px;color:var(--muted);font-variant-numeric:tabular-nums}.legend{display:flex;align-items:center;gap:7px;white-space:nowrap}.legend i{display:inline-block;width:19px;border-top:2px solid var(--cyan)}.legend i.legend-q{border-color:var(--orange);border-top-style:dashed;margin-left:9px}.range-controls{padding:13px 20px;border-top:1px solid var(--border);display:flex;align-items:center;gap:16px;flex-wrap:wrap}.range-controls label{display:flex;align-items:center;gap:6px;font-size:13px;color:var(--muted);white-space:nowrap}.range-controls input[type=number]{width:95px;padding:6px 8px;font-size:13px}.range-controls input[type=range]{flex:1;min-width:90px}.range-controls output{font-size:12px;color:var(--muted);font-variant-numeric:tabular-nums}
+.stats-panel{margin-top:20px}.export-actions{display:flex;gap:8px}.table-wrap{overflow-x:auto}table{width:100%;border-collapse:collapse;font-size:14px;font-variant-numeric:tabular-nums;text-align:right}th{font-size:12px;color:var(--muted);font-weight:500;background:#101c2b}th,td{padding:11px 16px;white-space:nowrap;border-top:1px solid var(--border)}th:first-child,td:first-child{text-align:left}tbody tr.selected{background:#17302f}td:first-child{color:#bad8ec}.table-empty{height:64px;text-align:center!important;color:var(--muted)!important}.data-details{margin-top:20px;border:1px solid var(--border);border-radius:9px;overflow:hidden}.data-details summary{padding:13px 18px;font-size:14px;color:var(--muted);cursor:pointer}.data-details>p{padding:0 18px 12px;font-size:12px;color:var(--muted)}.app-footer{margin-top:20px;display:flex;justify-content:space-between;gap:10px;font-size:11px;color:#8ca0b7;flex-wrap:wrap}[hidden]{display:none!important}
+@media(min-width:1600px){.main-content{padding-left:44px;padding-right:44px}.sidebar{padding-left:25px;padding-right:25px}.plot-wrap canvas{height:450px}}@media(max-width:1100px){.workspace{grid-template-columns:225px minmax(0,1fr)}.main-content{padding:24px 20px}.sidebar{padding:23px 16px}.metrics>div{padding:13px 12px}.metrics strong{font-size:17px}.page-heading h2{font-size:22px}.range-controls{gap:10px}.metrics{grid-template-columns:repeat(2,minmax(0,1fr))}.metrics>div:nth-child(2){border-right:0}.metrics>div:nth-child(-n+2){border-bottom:1px solid var(--border)}}@media(max-width:800px){.workspace{grid-template-columns:1fr}.sidebar{border-right:0;border-bottom:1px solid var(--border);display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:20px}.sidebar .side-section:first-child{grid-row:span 2}.privacy-note{margin:0;padding-top:0}.app-header{padding:16px 20px}.brand p{display:none}.main-content{padding:22px 18px}.plots.compare{grid-template-columns:1fr}.plot-wrap canvas{height:330px}.header-actions{gap:7px}.header-actions .offline-badge{display:none}}@media(max-width:520px){.app-header{padding:13px 14px;gap:10px}.brand-mark{font-size:19px;padding:7px 8px}.brand h1{font-size:18px}.header-actions .button{padding:8px 10px;font-size:12px}.sidebar{display:flex;padding:18px}.drop-zone{min-height:110px}.side-section{gap:10px}.privacy-note{display:none}.main-content{padding:19px 12px}.page-heading{align-items:flex-start}.page-heading h2{font-size:20px}.page-heading>div>p:last-child{font-size:12px}.state-badge{font-size:11px}.metrics>div{padding:12px}.metrics strong{font-size:16px}.plot-heading,.section-heading{padding:14px;align-items:flex-start;flex-wrap:wrap}.plot-controls{padding:10px 12px}.scale-controls{gap:7px}.scale-controls input{width:65px}.range-controls{padding:12px}.range-controls input[type=range]{flex-basis:100%;order:3}.plot-bottom{padding-left:14px;padding-right:14px}.plot-wrap canvas{height:290px}th,td{padding:10px 12px}.eyebrow{font-size:10px}.section-heading p{font-size:12px}.data-details summary{font-size:13px}}
+/* RAW 格式设置复用现有侧栏；更多布局参数折叠，保留主要波形空间。 */
+#raw-settings { display: flex; flex-direction: column; gap: 12px; }
+.paired-fields { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; }
+.paired-fields .field { font-size: 12px; }
+.raw-advanced { border: 1px solid var(--border); border-radius: 7px; padding: 9px; }
+.raw-advanced summary { color: var(--muted); font-size: 13px; cursor: pointer; }
+.raw-advanced[open] .field { margin-top: 10px; }
+@media (max-width: 800px) { .format-section { grid-row: auto !important; } }
+/* FFT 使用独立面板，分析设置与时域缩放分开。 */
+.fft-controls { display: grid; grid-template-columns: repeat(auto-fit, minmax(145px, 1fr)); gap: 12px; padding: 16px 20px; }
+.fft-controls .check-field { align-self: end; min-height: 39px; }
+.fft-controls .field { font-size: 13px; }
+.fft-note { padding: 10px 20px; color: var(--muted); font-size: 13px; line-height: 1.7; overflow-wrap: anywhere; }
+.fft-metrics { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); background: #102333; border-block: 1px solid var(--border); }
+.fft-metrics > div { padding: 14px 18px; min-width: 0; }
+.fft-metrics span { display: block; font-size: 12px; color: var(--muted); }
+.fft-metrics strong { font-size: 18px; display: block; margin-top: 6px; font-variant-numeric: tabular-nums; }
+.fft-range { display: flex; gap: 12px; align-items: center; flex-wrap: wrap; padding: 8px 20px; }
+.fft-range label { display: flex; gap: 7px; align-items: center; font-size: 13px; color: var(--muted); }
+.fft-range input { width: 98px; padding: 6px; font-size: 13px; }
+.fft-chart { padding: 5px 12px; }
+.fft-chart canvas { display: block; width: 100%; height: 320px; cursor: crosshair; }
+@media (max-width: 1100px) { .fft-metrics { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+@media (max-width: 520px) { .fft-controls { padding: 12px; grid-template-columns: repeat(2, minmax(0, 1fr)); } .fft-note { padding: 10px 14px; } .fft-range { padding: 8px 12px; } .fft-metrics > div { padding: 11px; } .fft-metrics strong { font-size: 16px; } .fft-chart canvas { height: 270px; } }
+.plots.compare:has(> .plot-wrap:only-child) { grid-template-columns: 1fr; }
+.fft-y-controls { border-bottom: 1px solid var(--border); padding-bottom: 14px; }
+.fft-y-controls select { padding-block: 6px; font-size: 13px; }
+
+</style>
+</head>
+<body>
+  <header class="app-header">
+    <div class="brand"><span class="brand-mark">IQ</span><div><h1>IQ Studio</h1><p>FPGA / N6 采集数据分析</p></div></div>
+    <div class="header-actions"><span class="offline-badge">本地离线</span><button id="demo-button" class="button subtle">加载演示</button><button id="import-button" class="button primary">导入数据</button></div>
+  </header>
+  <input id="file-input" type="file" accept=".txt,.bin,.hex" hidden>
+  <div class="workspace">
+    <aside class="sidebar">
+      <section class="side-section format-section">
+        <h2>数据格式</h2>
+        <label class="field">解析模式<select id="data-mode"><option value="iq">I/Q · 当前四通道 V1</option><option value="raw">RAW · 原始 ADC</option></select></label>
+        <div id="raw-settings" hidden>
+          <label class="field">RAW 封装<select id="raw-container"><option value="bare">纯 ADC 数据区</option><option value="v1">V1 外壳 · ADC 载荷</option></select></label>
+          <label class="field">通道数<select id="raw-channels"><option value="1">1 通道</option><option value="2">2 通道</option><option value="4" selected>4 通道</option><option value="8">8 通道</option></select></label>
+          <label class="field">采样字编码 · 每点 2 字节<select id="raw-encoding"><option value="signed16">int16 补码 · 已符号扩展</option><option value="low14">低 14 位补码 · 高两位忽略</option><option value="high14">高 14 位补码 · 低两位忽略</option><option value="offset14">低 14 位偏移二进制</option></select></label>
+          <label class="field">字节顺序<select id="raw-endian"><option value="little">小端 · 低字节在前</option><option value="big">大端 · 高字节在前</option></select></label>
+          <details class="raw-advanced"><summary>排列、头尾与长度设置</summary>
+          <label class="field">通道排列<select id="raw-layout"><option value="interleaved">按组交织 · CH1, CH2…</option><option value="planar">按通道分块 · 全部 CH1 后 CH2…</option></select></label>
+          <div class="paired-fields"><label class="field">跳过头部 / 字节<input id="raw-head" type="number" min="0" step="1" value="0"></label><label class="field">跳过尾部 / 字节<input id="raw-tail" type="number" min="0" step="1" value="0"></label></div>
+          <label class="field">预期组数 · 0 表示未知<input id="raw-expected" type="number" min="0" step="1" value="0"></label>
+          </details>
+          <p class="side-note">RAW 格式由 FPGA 联调约定，此处不自动猜测。纯数据导入视为一个连续片段；预期组数可帮助发现整组缺失。</p>
+        </div>
+        <button id="reparse-button" class="button compact" disabled>按此格式重新解析</button>
+      </section>
+      <section class="side-section"><h2>数据文件</h2><button id="drop-zone" class="drop-zone"><span class="drop-symbol">＋</span><strong>拖入采集文件</strong><span>或点击选择 TXT / BIN</span></button><p id="file-name" class="file-name">尚未导入文件</p><label class="field">当前帧<select id="frame-select" disabled><option>等待数据</option></select></label><p id="source-label" class="side-note">支持助手保存的 UDP HEX 记录与原始 V1 帧。</p></section>
+      <section class="side-section"><h2>查看通道</h2><div class="channel-picker" id="channel-picker" aria-label="查看通道"><button data-channel="0" class="selected" aria-pressed="true">CH1</button><button data-channel="1" aria-pressed="false">CH2</button><button data-channel="2" aria-pressed="false">CH3</button><button data-channel="3" aria-pressed="false">CH4</button></div><label class="field" id="measure-field">显示内容<select id="measure"><option value="iq">I 与 Q</option><option value="amplitude">幅度 √(I² + Q²)</option></select></label><label class="check-field" id="blank-field"><input id="show-blank" type="checkbox">显示预热无效组</label></section>
+      <section class="side-section"><h2>横轴设置</h2><label class="field">横轴单位<select id="x-unit"><option value="sample">组序号</option><option value="time">时间 / ms</option></select></label><label class="field"><span id="rate-label">I/Q 采样率 · 组/s</span><input id="sample-rate" type="number" value="500000" min="1" max="1000000000" step="1000"></label><p id="rate-note" class="side-note">采样率为手动设置，V1 帧不携带此字段。当前 N6 测试为 500000 组/s。</p></section>
+      <section class="side-section" id="voltage-settings" hidden>
+        <h2>ADC 纵轴</h2>
+        <label class="field">显示单位<select id="raw-unit"><option value="code">ADC 整数码值</option><option value="mv">ADC 端等效电压 / mV</option><option value="v">ADC 端等效电压 / V</option></select></label>
+        <label class="field">ADC 差分满量程 / Vpp<input id="full-scale" type="number" min="0.001" max="100" step="0.1" value="2"></label>
+        <p class="side-note">14 位：mV = 码值 × Vpp × 1000 / 16384。默认 2 Vpp 为 AFE5812 标称 ADC 满量程，不是外部参考脚电压，也不是传感器输入满量程；未补偿 LNA/PGA/TVG 增益。</p>
+      </section>
+      <div class="privacy-note"><span>数据留在本机</span><p>无需安装、无需联网。文件只在当前浏览器内解析。</p></div>
+    </aside>
+    <main class="main-content">
+      <div class="page-heading"><div><p class="eyebrow">CAPTURE WORKSPACE</p><h2 id="page-title">把原始数据，看成波形。</h2><p id="page-subtitle">导入一帧采集数据，查看四路 I/Q、幅度和噪声统计。</p></div><div id="frame-state" class="state-badge empty">等待文件</div></div>
+      <div id="message" class="message" role="status" hidden></div>
+      <section class="metrics" aria-label="当前帧信息"><div><span>PING 编号</span><strong id="metric-ping">—</strong></div><div><span>有效 / 总组数</span><strong id="metric-groups">—</strong></div><div><span>原始帧大小</span><strong id="metric-bytes">—</strong></div><div><span>预热 / 饱和标记</span><strong id="metric-quality">—</strong></div></section>
+      <section class="plot-panel">
+        <div class="plot-heading"><div><h3 id="plot-title">CH1 · I / Q</h3><p id="plot-description">纵轴为 FPGA 输出整数码值</p></div><div class="plot-tabs" aria-label="图表布局"><button id="single-view" class="active" aria-pressed="true">单通道</button><button id="compare-view" aria-pressed="false">四路对比</button></div></div>
+        <div class="plot-controls"><div class="scale-controls"><label>纵轴<select id="y-mode"><option value="auto">自适应</option><option value="full">最大 Y 轴 · 满量程</option><option value="manual">手动范围</option></select></label><label>最小<input id="y-min" type="number" step="any" value="-12" disabled></label><label>最大<input id="y-max" type="number" step="any" value="12" disabled></label></div><div class="zoom-controls"><button id="zoom-in" class="icon-button" aria-label="放大横轴">＋</button><button id="zoom-out" class="icon-button" aria-label="缩小横轴">−</button><button id="fit-button" class="button compact">全帧</button></div></div>
+        <div id="plots" class="plots"><div class="plot-wrap"><canvas id="main-canvas" aria-label="I/Q 波形图"></canvas><div class="canvas-empty"><span class="empty-wave">∿</span><strong>等待第一帧数据</strong><p>可导入刚才保存的收包记录，或加载模拟演示。</p></div></div></div>
+        <div class="plot-bottom"><span id="hover-readout">滚轮缩放横轴 · 按住拖动平移</span><span class="legend"><i class="legend-i"></i><span id="legend-i-label">I 实线</span><i class="legend-q"></i><span id="legend-q-label">Q 虚线</span></span></div>
+        <div class="range-controls"><label>起始组<input id="range-start" type="number" min="0" value="0" disabled></label><label>显示组数<input id="range-count" type="number" min="1" value="4000" disabled></label><input id="pan-range" type="range" min="0" max="1" value="0" disabled aria-label="移动显示窗口"><output id="range-description">—</output></div>
+      </section>
+      <section class="stats-panel fft-panel" aria-label="FFT 频谱分析">
+        <div class="section-heading"><div><h3 id="fft-title">FFT 频谱</h3><p>跟随左侧选中的通道，实信号单边幅度谱。</p></div><button id="fft-export" class="button compact" disabled>导出频谱 CSV</button></div>
+        <div class="fft-controls">
+          <label class="field">分析范围<select id="fft-scope"><option value="full">完整有效数据</option><option value="visible">时域当前查看范围</option></select></label>
+          <label class="field">最多分析点数<select id="fft-size"><option value="0">自动 · 上限 262144</option><option value="1024">1024</option><option value="4096">4096</option><option value="16384">16384</option><option value="65536">65536</option><option value="262144">262144</option></select></label>
+          <label class="field">窗函数<select id="fft-window"><option value="hann">Hann 窗</option><option value="rectangular">矩形窗</option></select></label>
+          <label class="field" id="fft-component-field">I/Q 分量<select id="fft-component"><option value="i">I 分量</option><option value="q">Q 分量</option></select></label>
+          <label class="field">纵轴<select id="fft-unit"><option value="dbfs">幅度 / dBFS</option><option value="code">码值 / 峰值</option><option value="mv">ADC 端 mV / 峰值</option><option value="v">ADC 端 V / 峰值</option></select></label>
+          <label class="field">参考频率 / kHz<input id="fft-reference" type="number" min="0" value="501" step="1"></label>
+          <label class="check-field"><input id="fft-remove-dc" type="checkbox" checked>去掉直流均值</label>
+        </div>
+        <div class="fft-range"><label>下限 / kHz<input id="fft-x-min" type="number" min="0" value="0" step="10"></label><label>上限 / kHz · 0 为自动<input id="fft-x-max" type="number" min="0" value="0" step="10"></label><button id="fft-full-range" class="button compact">全频段</button><button id="fft-reference-range" class="button compact" disabled>参考附近</button></div>
+        <div class="fft-range fft-y-controls"><label>Y 轴范围<select id="fft-y-mode"><option value="auto">自适应</option><option value="full">最大 Y 轴 · 满量程</option><option value="manual">手动范围</option></select></label><label>最小<input id="fft-y-min" type="number" step="any" value="-120" disabled></label><label>最大<input id="fft-y-max" type="number" step="any" value="0" disabled></label></div>
+        <div id="fft-error" class="fft-note" role="status">导入数据后自动计算；至少需要 16 个连续有效采样点。</div>
+        <div id="fft-results" hidden>
+          <div class="fft-metrics"><div><span>最强交流峰 · 插值估计</span><strong id="fft-peak">—</strong></div><div><span>有效点数 / FFT 点数</span><strong id="fft-points">—</strong></div><div><span>FFT 频点间隔</span><strong id="fft-spacing">—</strong></div><div><span id="fft-target-label">参考频率处幅度</span><strong id="fft-target">—</strong></div></div>
+          <p id="fft-description" class="fft-note"></p>
+          <div class="fft-chart"><canvas id="fft-canvas" aria-label="FFT 频谱图"></canvas></div>
+          <div class="plot-bottom"><span id="fft-hover">移动鼠标查看频点幅度</span><span>蓝线：频谱 · 绿点：最强峰 · 橙色虚线：参考频率</span></div>
+          <p id="fft-assessment" class="fft-note"></p>
+          <div class="table-wrap"><table><thead><tr><th>谱峰</th><th>频率 · 插值估计</th><th>幅度 / dBFS</th><th>相对最强峰</th><th>频点码值 / 峰值</th></tr></thead><tbody id="fft-peaks"></tbody></table></div>
+        </div>
+        <p class="fft-note">频率按左侧采样率换算。峰值幅度按窗函数相干增益校正；单频不落在频点上仍有栅栏误差。非 2 次幂长度补零计算，补零和谱峰插值不增加真实分辨能力。BLANK 不拼接，取最长连续有效段。dBFS 的 0 dB 对应 RAW 的 8192 码峰值或 I/Q 分量的 32768 码峰值，不是传感器端 dBV。</p>
+      </section>
+      <section class="stats-panel"><div class="section-heading"><div><h3 id="stats-title">四通道统计</h3><p id="stats-note">按全帧有效组计算，始终排除 BLANK 预热数据。</p></div><div class="export-actions"><button id="export-bin" class="button compact" disabled>导出 BIN</button><button id="export-csv" class="button compact" disabled>导出 CSV</button></div></div><div class="table-wrap"><table><thead><tr id="stats-head"><th>通道</th><th>I 范围</th><th>Q 范围</th><th>I 均值</th><th>Q 均值</th><th>I RMS</th><th>Q RMS</th></tr></thead><tbody id="stats-body"><tr><td colspan="7" class="table-empty">导入后显示统计结果</td></tr></tbody></table></div></section>
+      <details class="data-details"><summary id="data-summary">查看当前窗口的原始 I/Q 数值</summary><p>最多显示当前窗口前 100 组；完整数据使用 CSV 导出。BLANK=1 的组不参与统计。数值表和 CSV 保留整数码值。</p><div class="table-wrap"><table><thead><tr id="data-head"><th>组序号</th><th>BLANK</th><th>I0</th><th>Q0</th><th>I1</th><th>Q1</th><th>I2</th><th>Q2</th><th>I3</th><th>Q3</th></tr></thead><tbody id="data-body"></tbody></table></div></details>
+      <footer class="app-footer"><span id="format-footer">FPGA V1 · 四通道 · int16 little-endian</span><span id="integrity-footer">格式与长度检查不等于 CRC 校验；当前协议无 CRC。</span></footer>
+    </main>
+  </div>
+  <script>
+/**
+ * @File:
+ * @Description:
+ */
+(function (root) {
+  'use strict';
+  const MAX_GROUPS = 104856;
+
+  function hexBytes(text) {
+    const hex = text.replace(/^\uFEFF/, '').replace(/\s/g, '');
+    if (!hex || !/^(?:[0-9a-fA-F]{2})+$/.test(hex)) {
+      throw new Error('内容不是完整 HEX 字节。请在接收工具中选择 HEX 显示后保存，或导入原始 BIN。');
+    }
+    const bytes = new Uint8Array(hex.length / 2);
+    for (let i = 0; i < bytes.length; i++) bytes[i] = parseInt(hex.slice(i * 2, i * 2 + 2), 16);
+    return bytes;
+  }
+
+  // 按日志事件切开，只拼接同一个来源的 UDP 接收数据，忽略发送指令和普通串口文本。
+  function readText(text) {
+    if (/字节已裁剪/.test(text)) throw new Error('日志包含“字节已裁剪”，原始数据已经缺失。请使用未裁剪的记录。');
+    const events = [...text.matchAll(/^\[[^\]]+\](?:收←◆|发→◇|升级◆)/gm)];
+    if (!events.length) return { bytes: hexBytes(text), peer: '' };
+    const sources = new Map();
+    events.forEach((event, i) => {
+      const block = text.slice(event.index, i + 1 < events.length ? events[i + 1].index : text.length);
+      const prefix = block.match(/^\[[^\]]+\]收←◆\[([^\]]+)\]\s*/);
+      if (!prefix) return;
+      const pieces = sources.get(prefix[1]) || [];
+      pieces.push(hexBytes(block.slice(prefix[0].length)));
+      sources.set(prefix[1], pieces);
+    });
+    if (!sources.size) throw new Error('未找到带来源地址的 UDP HEX 接收记录。此文件可能只有串口状态日志。');
+    // 不猜测多个设备中哪一个是用户要看的，防止悄悄丢掉另一个来源的数据。
+    if (sources.size !== 1) throw new Error('日志包含多个网络来源，请先按设备地址分别保存后再导入。');
+    const [peer, pieces] = [...sources.entries()][0];
+    const bytes = new Uint8Array(pieces.reduce((size, piece) => size + piece.length, 0));
+    let offset = 0;
+    pieces.forEach(piece => { bytes.set(piece, offset); offset += piece.length; });
+    return { bytes, peer };
+  }
+
+  function emptyStats() {
+    return Array.from({ length: 4 }, () => ({
+      iMin: 32767, iMax: -32768, qMin: 32767, qMax: -32768,
+      iSum: 0, qSum: 0, iSquares: 0, qSquares: 0,
+      iMean: null, qMean: null, iRms: null, qRms: null,
+    }));
+  }
+
+  // 严格解析顺序拼接的四通道 V1 帧。缺数据时报错，不扫描猜测帧头、不补零。
+  function parseFrames(input) {
+    const bytes = input instanceof Uint8Array ? input : new Uint8Array(input);
+    const view = new DataView(bytes.buffer, bytes.byteOffset, bytes.byteLength);
+    const frames = [];
+    for (let offset = 0; offset < bytes.length;) {
+      if (frames.length >= 64) throw new Error('一次最多读取 64 帧，请拆分记录文件。');
+      const remaining = bytes.length - offset;
+      if (remaining < 16) throw new Error(`偏移 ${offset} 处仅剩 ${remaining} 字节，帧头不完整。`);
+      if (view.getUint16(offset, true) !== 0x394d || view.getUint16(offset + 2, true) !== 1) {
+        throw new Error(`偏移 ${offset} 处没有 V1 帧头，可能缺少开头数据、混入其他内容或帧序错位。`);
+      }
+      const ping = view.getUint32(offset + 4, true);
+      const config = view.getUint16(offset + 8, true);
+      const groups = view.getUint32(offset + 10, true);
+      if (!groups || groups > MAX_GROUPS || (config & 15) !== 15 || view.getUint16(offset + 14, true) !== 0) {
+        throw new Error(`PING ${ping} 的组数或配置不符合当前四通道 V1 格式。`);
+      }
+      const length = 24 + groups * 20;
+      if (remaining < length) {
+        throw new Error(`PING ${ping} 应有 ${length} 字节，实际剩余 ${remaining} 字节，缺 ${length - remaining} 字节。`);
+      }
+      const footer = offset + length - 8;
+      const quality = view.getUint16(footer + 6, true);
+      if (view.getUint16(footer, true) !== 0x454e || view.getUint32(footer + 2, true) !== groups || (quality & ~4)) {
+        throw new Error(`PING ${ping} 的帧尾、实际组数或异常标志错误，可能缺包、重复或错位。`);
+      }
+      const iq = new Int16Array(groups * 8);
+      const blank = new Uint8Array(groups);
+      const stats = emptyStats();
+      let valid = 0, firstValid = -1;
+      for (let g = 0; g < groups; g++) {
+        const base = offset + 16 + g * 20;
+        const status = view.getUint32(base, true);
+        if (status & ~1) throw new Error(`PING ${ping} 第 ${g} 组存在非法状态字段。`);
+        blank[g] = status & 1;
+        for (let c = 0; c < 8; c++) iq[g * 8 + c] = view.getInt16(base + 4 + c * 2, true);
+        if (blank[g]) continue;
+        valid++;
+        if (firstValid < 0) firstValid = g;
+        for (let c = 0; c < 4; c++) {
+          const s = stats[c], i = iq[g * 8 + c * 2], q = iq[g * 8 + c * 2 + 1];
+          s.iMin = Math.min(s.iMin, i); s.iMax = Math.max(s.iMax, i);
+          s.qMin = Math.min(s.qMin, q); s.qMax = Math.max(s.qMax, q);
+          s.iSum += i; s.qSum += q; s.iSquares += i * i; s.qSquares += q * q;
+        }
+      }
+      if (valid) stats.forEach(s => {
+        s.iMean = s.iSum / valid; s.qMean = s.qSum / valid;
+        s.iRms = Math.sqrt(s.iSquares / valid); s.qRms = Math.sqrt(s.qSquares / valid);
+      });
+      frames.push({ ping, config, groups, bytes: length, quality, iq, blank, stats, valid,
+        blankCount: groups - valid, firstValid, raw: bytes.slice(offset, offset + length) });
+      offset += length;
+    }
+    if (!frames.length) throw new Error('文件为空，没有完整采集帧。');
+    return frames;
+  }
+
+  function parse(input, filename) {
+    const decoded = /\.bin$/i.test(filename)
+      ? { bytes: input instanceof Uint8Array ? input : new Uint8Array(input), peer: '' }
+      : readText(String(input));
+    return { frames: parseFrames(decoded.bytes), peer: decoded.peer, sourceBytes: decoded.bytes.length };
+  }
+
+  // 明确标为模拟数据；不把示例当作设备实测。用于离线查看界面和缩放操作。
+  function demo() {
+    const groups = 4000, bytes = new Uint8Array(24 + groups * 20), view = new DataView(bytes.buffer);
+    view.setUint16(0, 0x394d, true); view.setUint16(2, 1, true);
+    view.setUint32(4, 1, true); view.setUint16(8, 0x1f, true); view.setUint32(10, groups, true);
+    let seed = 20261125;
+    const random = () => { seed = (Math.imul(seed, 1664525) + 1013904223) >>> 0; return seed / 4294967296; };
+    const normal = () => Math.sqrt(-2 * Math.log(Math.max(1e-12, random()))) * Math.cos(2 * Math.PI * random());
+    for (let g = 0; g < groups; g++) {
+      view.setUint32(16 + g * 20, g < 17 ? 1 : 0, true);
+      for (let c = 0; c < 8; c++) view.setInt16(20 + g * 20 + c * 2, Math.round(normal() * (c >= 6 ? 3 : 2.4)), true);
+    }
+    view.setUint16(bytes.length - 8, 0x454e, true); view.setUint32(bytes.length - 6, groups, true);
+    return parseFrames(bytes);
+  }
+
+  function csv(frame) {
+    const lines = ['group,blank,I0,Q0,I1,Q1,I2,Q2,I3,Q3'];
+    for (let g = 0; g < frame.groups; g++) {
+      lines.push(`${g},${frame.blank[g]},${Array.from(frame.iq.subarray(g * 8, g * 8 + 8)).join(',')}`);
+    }
+    return '\uFEFF' + lines.join('\r\n');
+  }
+
+  const api = { parse, parseFrames, readText, hexBytes, demo, csv };
+  if (typeof module !== 'undefined' && module.exports) module.exports = api;
+  else root.N6IQ = api;
+})(globalThis);
+
+</script>
+  <script>
+/**
+ * @File:
+ * @Description:
+ */
+(function (root) {
+  'use strict';
+  const iqParser = typeof module !== 'undefined' && module.exports ? require('./parser.js') : root.N6IQ;
+
+  function options(value = {}) {
+    const result = { channels: 4, container: 'bare', layout: 'interleaved', encoding: 'signed16',
+      endian: 'little', skipHead: 0, skipTail: 0, expectedGroups: 0, ...value };
+    if (![1, 2, 4, 8].includes(result.channels)) throw new Error('RAW 通道数应为 1、2、4 或 8。');
+    for (const [key, choices] of Object.entries({ container: ['bare', 'v1'], layout: ['interleaved', 'planar'],
+      encoding: ['signed16', 'low14', 'high14', 'offset14'], endian: ['little', 'big'] })) {
+      if (!choices.includes(result[key])) throw new Error(`RAW ${key} 配置无效。`);
+    }
+    for (const key of ['skipHead', 'skipTail', 'expectedGroups']) {
+      if (!Number.isSafeInteger(result[key]) || result[key] < 0) throw new Error('跳过字节和预期组数必须为非负整数。');
+    }
+    if (result.container === 'v1' && (result.layout !== 'interleaved' || result.skipHead || result.skipTail)) {
+      throw new Error('V1 外壳按组交织，不能再设置头尾跳过字节。');
+    }
+    return result;
+  }
+
+  // AFE 当前为 14 位补码。把传输字转换回同一量纲的 -8192～8191，绝不补零修复缺失数据。
+  function decodeWord(word, encoding) {
+    if (encoding === 'signed16') {
+      const value = word & 0x8000 ? word - 0x10000 : word;
+      if (value < -8192 || value > 8191) throw new Error('int16 样本超出 14 位范围，请检查位对齐、大小端或是否混入帧头/IQ 数据。');
+      return value;
+    }
+    const value = encoding === 'high14' ? word >>> 2 : word & 0x3fff;
+    if (encoding === 'offset14') return value - 8192;
+    return value & 0x2000 ? value - 16384 : value;
+  }
+
+  function statistics(adc, blank, groups, channels) {
+    const stats = Array.from({ length: channels }, () => ({ min: Infinity, max: -Infinity,
+      mean: 0, rms: null, acRms: null, railCount: 0, sumSquares: 0, m2: 0 }));
+    let valid = 0, firstValid = -1;
+    for (let g = 0; g < groups; g++) {
+      if (blank[g]) continue;
+      valid++;
+      if (firstValid < 0) firstValid = g;
+      for (let c = 0; c < channels; c++) {
+        const value = adc[g * channels + c], s = stats[c], delta = value - s.mean;
+        s.min = Math.min(s.min, value); s.max = Math.max(s.max, value);
+        s.mean += delta / valid; s.m2 += delta * (value - s.mean);
+        s.sumSquares += value * value; s.railCount += value === -8192 || value === 8191 ? 1 : 0;
+      }
+    }
+    stats.forEach(s => {
+      if (valid) { s.rms = Math.sqrt(s.sumSquares / valid); s.acRms = Math.sqrt(Math.max(0, s.m2 / valid)); }
+      else s.mean = s.min = s.max = null;
+      delete s.m2; delete s.sumSquares;
+    });
+    return { stats, valid, firstValid, blankCount: groups - valid };
+  }
+
+  function makeFrame(bytes, config, groupCount, payloadOffset, groupStride, statusBytes, ping, quality, framed) {
+    const { channels, endian, encoding, layout } = config;
+    if (!groupCount) throw new Error('RAW 数据为空，没有 ADC 样本。');
+    if (config.expectedGroups && groupCount !== config.expectedGroups) {
+      throw new Error(`RAW 预期 ${config.expectedGroups} 组，实际 ${groupCount} 组。`);
+    }
+    const view = new DataView(bytes.buffer, bytes.byteOffset, bytes.byteLength);
+    const adc = new Int16Array(groupCount * channels), blank = new Uint8Array(groupCount);
+    for (let g = 0; g < groupCount; g++) {
+      if (statusBytes) {
+        const status = view.getUint32(payloadOffset + g * groupStride, true);
+        if (status & ~1) throw new Error(`RAW 第 ${g} 组的状态字段非法。`);
+        blank[g] = status & 1;
+      }
+      for (let c = 0; c < channels; c++) {
+        const offset = layout === 'planar' ? payloadOffset + (c * groupCount + g) * 2
+          : payloadOffset + g * groupStride + statusBytes + c * 2;
+        adc[g * channels + c] = decodeWord(view.getUint16(offset, endian === 'little'), encoding);
+      }
+    }
+    return { kind: 'raw', channels, groups: groupCount, bytes: bytes.length, ping, quality, framed,
+      adc, blank, raw: bytes.slice(), config, ...statistics(adc, blank, groupCount, channels) };
+  }
+
+  // 此 RAW 外壳是可选的联调格式，不自动推断 FPGA 已实现它。头尾字段沿用当前 V1，组载荷改为 C 个 ADC 样本。
+  function parseBytes(input, settings) {
+    const config = options(settings), bytes = input instanceof Uint8Array ? input : new Uint8Array(input);
+    if (!bytes.length || bytes.length > 64 * 1024 * 1024) throw new Error('RAW 文件为空或超过 64 MiB。');
+    const stride = config.channels * 2;
+    if (config.container === 'bare') {
+      const length = bytes.length - config.skipHead - config.skipTail;
+      if (length <= 0 || length % stride) throw new Error(`RAW 数据区应是 ${stride} 字节的整数倍，请检查通道数、头尾和缺包。`);
+      return [makeFrame(bytes, config, length / stride, config.skipHead, stride, 0, null, null, false)];
+    }
+    const view = new DataView(bytes.buffer, bytes.byteOffset, bytes.byteLength), frames = [];
+    for (let offset = 0; offset < bytes.length;) {
+      if (frames.length >= 64) throw new Error('一次最多读取 64 个 RAW 帧。');
+      if (bytes.length - offset < 16 || view.getUint16(offset, true) !== 0x394d || view.getUint16(offset + 2, true) !== 1
+        || view.getUint16(offset + 14, true) !== 0) throw new Error(`偏移 ${offset} 处没有完整的 V1 外壳帧头。`);
+      const ping = view.getUint32(offset + 4, true), groups = view.getUint32(offset + 10, true);
+      const length = 24 + groups * (stride + 4);
+      if (!groups || length > bytes.length - offset) throw new Error(`RAW PING ${ping} 长度不足，应有 ${length} 字节。`);
+      const footer = offset + length - 8, quality = view.getUint16(footer + 6, true);
+      if (view.getUint16(footer, true) !== 0x454e || view.getUint32(footer + 2, true) !== groups || (quality & ~4)) {
+        throw new Error(`RAW PING ${ping} 的帧尾、组数或异常标志不正确。`);
+      }
+      frames.push(makeFrame(bytes.subarray(offset, offset + length), config, groups, 16, stride + 4, 4, ping, quality, true));
+      offset += length;
+    }
+    return frames;
+  }
+
+  function parse(input, filename, settings) {
+    const decoded = /\.bin$/i.test(filename) ? { bytes: new Uint8Array(input), peer: '' } : iqParser.readText(String(input));
+    return { frames: parseBytes(decoded.bytes, settings), peer: decoded.peer, sourceBytes: decoded.bytes.length };
+  }
+
+  function millivolts(code, fullScaleVpp) {
+    if (!Number.isFinite(fullScaleVpp) || fullScaleVpp <= 0 || fullScaleVpp > 100) throw new Error('ADC 满量程应为 0～100 Vpp 之间的正数。');
+    return code * (fullScaleVpp * 1000 / 16384);
+  }
+
+  function csv(frame) {
+    const lines = ['group,blank,' + Array.from({ length: frame.channels }, (_, c) => `ADC${c + 1}`).join(',')];
+    for (let g = 0; g < frame.groups; g++) lines.push(`${g},${frame.blank[g]},${frame.adc.subarray(g * frame.channels, (g + 1) * frame.channels).join(',')}`);
+    return '\uFEFF' + lines.join('\r\n');
+  }
+
+  function demo(settings) {
+    const config = options(settings), groups = 4096, bytes = new Uint8Array(groups * config.channels * 2), view = new DataView(bytes.buffer);
+    // 演示只生成清楚标记的 int16 小端交织信号，避免假装模拟与任意原始格式一致。
+    for (let g = 0; g < groups; g++) for (let c = 0; c < config.channels; c++) {
+      view.setInt16((g * config.channels + c) * 2, Math.round(1800 * Math.sin(g * 2 * Math.PI / 48 + c * .4)), true);
+    }
+    return { frames: parseBytes(bytes, { channels: config.channels }), peer: '', sourceBytes: bytes.length };
+  }
+  const api = { parse, parseBytes, decodeWord, millivolts, csv, demo };
+  if (typeof module !== 'undefined' && module.exports) module.exports = api;
+  else root.N6Raw = api;
+})(globalThis);
+
+</script>
+  <script>
+/**
+ * @File:
+ * @Description:
+ */
+(function (root) {
+  'use strict';
+  const C = { grid: '#233449', text: '#94a9c0', i: '#52dcc8', q: '#ffb363', blank: '#a1783633', cursor: '#e2edf5' };
+
+  // 曲线密度超过像素宽度时绘制每列真实最小/最大值，保留尖峰；统计和导出始终使用全量数据。
+  function seriesPoints(frame, channel, component, start, count, width, amplitude, showBlank, scale = 1) {
+    const buckets = [], perBucket = Math.max(1, Math.ceil(count / Math.max(1, Math.floor(width))));
+    for (let g = start; g < start + count; g += perBucket) {
+      let min = Infinity, max = -Infinity;
+      for (let n = g; n < Math.min(start + count, g + perBucket); n++) {
+        if (frame.blank[n] && !showBlank) continue;
+        const at = n * 8 + channel * 2;
+        const value = frame.kind === 'raw' ? frame.adc[n * frame.channels + channel] * scale
+          : amplitude ? Math.hypot(frame.iq[at], frame.iq[at + 1]) : frame.iq[at + component];
+        min = Math.min(min, value); max = Math.max(max, value);
+      }
+      buckets.push({ group: g, min, max, dense: perBucket > 1 });
+    }
+    return buckets;
+  }
+
+  class Plot {
+    constructor(canvas, onRange, onHover) {
+      this.canvas = canvas; this.ctx = canvas.getContext('2d');
+      this.onRange = onRange; this.onHover = onHover; this.options = null; this.hover = null;
+      this.drag = null;
+      this.observer = new ResizeObserver(() => this.draw()); this.observer.observe(canvas);
+      canvas.addEventListener('wheel', event => {
+        if (!this.options) return;
+        event.preventDefault();
+        const { start, count } = this.options, bounds = canvas.getBoundingClientRect();
+        const fraction = Math.max(0, Math.min(1, (event.clientX - bounds.left - 54) / Math.max(1, bounds.width - 74)));
+        const next = Math.max(1, Math.round(count * (event.deltaY > 0 ? 1.35 : 0.74)));
+        this.onRange(start + Math.round((count - next) * fraction), next);
+      }, { passive: false });
+      canvas.addEventListener('pointerdown', event => {
+        if (!this.options || event.button !== 0) return;
+        this.drag = { x: event.clientX, start: this.options.start, count: this.options.count };
+        canvas.setPointerCapture(event.pointerId);
+      });
+      canvas.addEventListener('pointermove', event => {
+        if (!this.options) return;
+        const rect = canvas.getBoundingClientRect(), pw = Math.max(1, rect.width - 74);
+        if (this.drag) this.onRange(this.drag.start - Math.round((event.clientX - this.drag.x) * this.drag.count / pw), this.drag.count);
+        const g = this.options.start + Math.round(Math.max(0, Math.min(1, (event.clientX - rect.left - 54) / pw)) * (this.options.count - 1));
+        this.hover = g;
+        const { frame, channel } = this.options, at = g * 8 + channel * 2;
+        this.onHover(frame.kind === 'raw'
+          ? { group: g, channel, value: frame.adc[g * frame.channels + channel], blank: frame.blank[g] }
+          : { group: g, channel, i: frame.iq[at], q: frame.iq[at + 1], blank: frame.blank[g] });
+        this.draw();
+      });
+      canvas.addEventListener('pointerup', () => { this.drag = null; });
+      canvas.addEventListener('pointercancel', () => { this.drag = null; });
+      canvas.addEventListener('pointerleave', () => { if (!this.drag) { this.hover = null; this.draw(); } });
+    }
+    set(options) { this.options = options; this.hover = null; this.draw(); }
+    dispose() { this.observer.disconnect(); }
+    draw() {
+      const canvas = this.canvas, rect = canvas.getBoundingClientRect(), dpr = root.devicePixelRatio || 1;
+      if (!rect.width || !rect.height) return;
+      const width = rect.width, height = rect.height;
+      if (canvas.width !== Math.round(width * dpr) || canvas.height !== Math.round(height * dpr)) {
+        canvas.width = Math.round(width * dpr); canvas.height = Math.round(height * dpr);
+      }
+      const ctx = this.ctx; ctx.setTransform(dpr, 0, 0, dpr, 0, 0); ctx.clearRect(0, 0, width, height);
+      const left = width < 420 ? 47 : 54, right = 18, top = 33, bottom = 41;
+      const pw = width - left - right, ph = height - top - bottom;
+      if (!this.options) { this.grid(ctx, width, height, left, right, top, bottom, [-12, 12]); return; }
+      const o = this.options, { frame, channel, start, count, amplitude, domain } = o;
+      const x = g => count === 1 ? left + pw / 2 : left + (g - start) * pw / (count - 1);
+      const y = value => top + (domain[1] - value) * ph / (domain[1] - domain[0]);
+      this.grid(ctx, width, height, left, right, top, bottom, domain);
+      ctx.fillStyle = '#c8dae9'; ctx.font = '12px "Segoe UI", "Microsoft YaHei", sans-serif'; ctx.textAlign = 'left';
+      const raw = frame.kind === 'raw';
+      ctx.fillText(`CH${channel + 1} · ${raw ? 'ADC' : amplitude ? '幅度' : 'I / Q'}`, left, 18);
+      ctx.fillStyle = C.text; ctx.textAlign = 'right'; ctx.fillText(o.unit || '整数码值', width - right, 18);
+      const ticks = width < 420 ? 2 : 4;
+      let previousGroup = -1;
+      for (let i = 0; i <= ticks; i++) {
+        const g = start + Math.round((count - 1) * i / ticks);
+        if (g === previousGroup) continue;
+        previousGroup = g;
+        ctx.textAlign = 'center'; ctx.fillText(o.time ? (g * 1000 / o.rate).toFixed(3) : String(g), x(g), height - 20);
+      }
+      ctx.textAlign = 'right'; ctx.fillText(o.time ? '时间 / ms' : '组序号', width - right, height - 4);
+      ctx.save(); ctx.beginPath(); ctx.rect(left, top, pw, ph); ctx.clip();
+      if (o.showBlank) {
+        ctx.fillStyle = C.blank;
+        for (let g = start; g < start + count; g++) if (frame.blank[g]) ctx.fillRect(x(g), top, Math.max(1, pw / count), ph);
+      }
+      for (let c = 0; c < (raw || amplitude ? 1 : 2); c++) {
+        const points = seriesPoints(frame, channel, c, start, count, pw, amplitude, o.showBlank, o.scale || 1);
+        ctx.strokeStyle = c ? C.q : C.i; ctx.lineWidth = 1.15; ctx.setLineDash(c ? [4, 2] : []);
+        ctx.beginPath(); let connected = false;
+        for (const point of points) {
+          if (!Number.isFinite(point.min)) { connected = false; continue; }
+          if (point.dense) { ctx.moveTo(x(point.group), y(point.min)); ctx.lineTo(x(point.group), y(point.max)); }
+          else { if (connected) ctx.lineTo(x(point.group), y(point.min)); else ctx.moveTo(x(point.group), y(point.min)); connected = true; }
+        }
+        ctx.stroke();
+        if (count === 1 && Number.isFinite(points[0].min)) { ctx.fillStyle = c ? C.q : C.i; ctx.beginPath(); ctx.arc(x(start), y(points[0].min), 3, 0, Math.PI * 2); ctx.fill(); }
+      }
+      if (this.hover !== null && this.hover >= start && this.hover < start + count) {
+        ctx.strokeStyle = C.cursor; ctx.lineWidth = .75; ctx.setLineDash([3, 4]); ctx.beginPath(); ctx.moveTo(x(this.hover), top); ctx.lineTo(x(this.hover), top + ph); ctx.stroke();
+      }
+      ctx.restore(); ctx.setLineDash([]);
+    }
+    grid(ctx, width, height, left, right, top, bottom, domain) {
+      const ph = height - top - bottom;
+      ctx.font = '12px "Segoe UI", "Microsoft YaHei", sans-serif'; ctx.textAlign = 'right';
+      for (let i = 0; i <= 4; i++) {
+        const yy = top + i * ph / 4, value = domain[1] - i * (domain[1] - domain[0]) / 4;
+        ctx.strokeStyle = C.grid; ctx.lineWidth = .7; ctx.beginPath(); ctx.moveTo(left, yy); ctx.lineTo(width - right, yy); ctx.stroke();
+        ctx.fillStyle = C.text; ctx.fillText(Number(value.toPrecision(4)).toString(), left - 9, yy + 4);
+      }
+    }
+  }
+  root.IQPlot = { Plot, seriesPoints };
+  if (typeof module !== 'undefined' && module.exports) module.exports = { seriesPoints };
+})(globalThis);
+
+</script>
+  <script>
+/**
+ * @File:
+ * @Description:
+ */
+(function (root) {
+  'use strict';
+  const MAX_POINTS = 262144;
+
+  // 原地 radix-2 FFT。窗函数、幅度标定和频率估计放在 analyze 中，便于单独验证。
+  function transform(real, imag) {
+    const n = real.length;
+    for (let i = 1, j = 0; i < n; i++) {
+      let bit = n >> 1;
+      for (; j & bit; bit >>= 1) j ^= bit;
+      j ^= bit;
+      if (i < j) { [real[i], real[j]] = [real[j], real[i]]; [imag[i], imag[j]] = [imag[j], imag[i]]; }
+    }
+    for (let length = 2; length <= n; length *= 2) {
+      const angle = -2 * Math.PI / length, stepReal = Math.cos(angle), stepImag = Math.sin(angle);
+      for (let base = 0; base < n; base += length) {
+        let wr = 1, wi = 0;
+        for (let k = 0; k < length / 2; k++) {
+          const a = base + k, b = a + length / 2;
+          const re = real[b] * wr - imag[b] * wi, im = real[b] * wi + imag[b] * wr;
+          real[b] = real[a] - re; imag[b] = imag[a] - im; real[a] += re; imag[a] += im;
+          const next = wr * stepReal - wi * stepImag; wi = wr * stepImag + wi * stepReal; wr = next;
+        }
+      }
+    }
+  }
+
+  function analyze(samples, settings = {}) {
+    const { sampleRate, window = 'hann', removeDC = true, fullScale = 8192, targetHz = 0 } = settings;
+    const count = samples.length;
+    if (count < 16 || count > MAX_POINTS) throw new Error(`FFT 需要 16～${MAX_POINTS} 个连续有效样本。`);
+    if (!Number.isFinite(sampleRate) || sampleRate <= 0 || !Number.isFinite(fullScale) || fullScale <= 0) throw new Error('FFT 采样率或满量程无效。');
+    if (!['hann', 'rectangular'].includes(window)) throw new Error('FFT 窗函数无效。');
+    let size = 1; while (size < count) size *= 2;
+    const real = new Float64Array(size), imag = new Float64Array(size);
+    let mean = 0;
+    for (const value of samples) { if (!Number.isFinite(value)) throw new Error('FFT 数据中存在非有限数值。'); mean += value; }
+    mean /= count;
+    let sumWindow = 0, targetReal = 0, targetImag = 0;
+    const targetValid = Number.isFinite(targetHz) && targetHz > 0 && targetHz <= sampleRate / 2;
+    for (let i = 0; i < count; i++) {
+      const weight = window === 'hann' ? .5 - .5 * Math.cos(2 * Math.PI * i / (count - 1)) : 1;
+      real[i] = (samples[i] - (removeDC ? mean : 0)) * weight; sumWindow += weight;
+      if (targetValid) {
+        const angle = 2 * Math.PI * targetHz * i / sampleRate;
+        targetReal += real[i] * Math.cos(angle); targetImag -= real[i] * Math.sin(angle);
+      }
+    }
+    transform(real, imag);
+    const amplitudes = new Float64Array(size / 2 + 1), dbfs = new Float64Array(amplitudes.length);
+    const toDb = amplitude => amplitude > 0 ? 20 * Math.log10(amplitude / fullScale) : -300;
+    for (let k = 0; k < amplitudes.length; k++) {
+      amplitudes[k] = Math.hypot(real[k], imag[k]) * (k === 0 || k === size / 2 ? 1 : 2) / sumWindow;
+      dbfs[k] = toDb(amplitudes[k]);
+    }
+    // 寻找局部峰，不把同一主瓣相邻频点当成多个不同信号。低于数值噪声的峰忽略。
+    const candidates = [];
+    for (let k = 1; k < amplitudes.length; k++) {
+      if (amplitudes[k] > fullScale * 1e-12 && amplitudes[k] > amplitudes[k - 1]
+        && (k === size / 2 || amplitudes[k] >= amplitudes[k + 1])) candidates.push(k);
+    }
+    candidates.sort((a, b) => amplitudes[b] - amplitudes[a]);
+    const peaks = [];
+    const minSeparation = Math.max(1, Math.ceil((window === 'hann' ? 2 : 1) * size / count));
+    for (const bin of candidates) {
+      if (peaks.some(p => Math.abs(p.bin - bin) < minSeparation)) continue;
+      let shift = 0;
+      if (bin > 1 && bin < size / 2 && amplitudes[bin - 1] > amplitudes[bin] * 1e-10 && amplitudes[bin + 1] > amplitudes[bin] * 1e-10) {
+        const a = Math.log(amplitudes[bin - 1]), b = Math.log(amplitudes[bin]), c = Math.log(amplitudes[bin + 1]);
+        const denominator = a - 2 * b + c;
+        if (denominator) shift = Math.max(-.5, Math.min(.5, .5 * (a - c) / denominator));
+      }
+      peaks.push({ bin, binHz: bin * sampleRate / size, hz: (bin + shift) * sampleRate / size,
+        amplitude: amplitudes[bin], dbfs: dbfs[bin] });
+      if (peaks.length === 8) break;
+    }
+    const targetAmplitude = targetValid ? Math.hypot(targetReal, targetImag) * (targetHz === sampleRate / 2 ? 1 : 2) / sumWindow : null;
+    return { count, size, sampleRate, mean, window, removeDC, fullScale, amplitudes, dbfs, peaks,
+      binHz: sampleRate / size, recordHz: sampleRate / count, duration: count / sampleRate,
+      target: targetValid ? { hz: targetHz, amplitude: targetAmplitude, dbfs: toDb(targetAmplitude) } : null };
+  }
+
+  // 只取最长连续有效段，不拼接 BLANK 两侧的数据，以免人为改变采样时间关系。
+  function frameSamples(frame, channel, start, count, limit, component = 'i') {
+    const raw = frame.kind === 'raw', channels = raw ? frame.channels : 4;
+    if (!Number.isInteger(channel) || channel < 0 || channel >= channels || !Number.isInteger(start) || start < 0
+      || !Number.isInteger(count) || count < 1 || start + count > frame.groups) throw new Error('FFT 通道或分析范围无效。');
+    const cap = limit || MAX_POINTS;
+    if (!Number.isInteger(cap) || cap < 16 || cap > MAX_POINTS) throw new Error('FFT 点数上限无效。');
+    let bestStart = start, bestCount = 0, runStart = start, runCount = 0;
+    for (let g = start; g < start + count; g++) {
+      if (frame.blank[g]) { runStart = g + 1; runCount = 0; continue; }
+      runCount++;
+      if (runCount > bestCount) { bestCount = runCount; bestStart = runStart; }
+    }
+    const used = Math.min(bestCount, cap), samples = new Float64Array(used);
+    for (let i = 0; i < used; i++) samples[i] = raw ? frame.adc[(bestStart + i) * channels + channel]
+      : frame.iq[(bestStart + i) * 8 + channel * 2 + (component === 'q' ? 1 : 0)];
+    return { samples, start: bestStart, used, selectedCount: count, capped: bestCount > cap,
+      excluded: count - bestCount, fullScale: raw ? 8192 : 32768 };
+  }
+
+  function csv(result) {
+    const lines = ['frequency_Hz,peak_amplitude_codes,amplitude_dBFS'];
+    for (let k = 0; k < result.amplitudes.length; k++) lines.push(`${k * result.binHz},${result.amplitudes[k]},${result.dbfs[k]}`);
+    return '\uFEFF' + lines.join('\r\n');
+  }
+  const api = { analyze, frameSamples, csv, MAX_POINTS };
+  if (typeof module !== 'undefined' && module.exports) module.exports = api;
+  else root.N6Spectrum = api;
+})(globalThis);
+
+</script>
+  <script>
+/**
+ * @File:
+ * @Description:
+ */
+(function (root) {
+  'use strict';
+  const $ = id => document.getElementById(id);
+  const frequency = hz => hz >= 1000000 ? `${(hz / 1000000).toFixed(4)} MHz` : `${(hz / 1000).toFixed(3)} kHz`;
+
+  class SpectrumPlot {
+    constructor(canvas) {
+      this.canvas = canvas; this.data = null;
+      this.observer = new ResizeObserver(() => this.draw()); this.observer.observe(canvas);
+      canvas.addEventListener('pointermove', event => {
+        if (!this.data) return;
+        const rect = canvas.getBoundingClientRect(), fraction = Math.max(0, Math.min(1, (event.clientX - rect.left - 65) / (rect.width - 85)));
+        const { result, min, max, unit, multiplier } = this.data;
+        const bin = Math.max(0, Math.min(result.amplitudes.length - 1, Math.round((min + fraction * (max - min)) / result.binHz)));
+        const label = unit === 'v' ? 'V 峰值' : unit === 'mv' ? 'mV 峰值' : '码值峰值';
+        $('fft-hover').textContent = `${frequency(bin * result.binHz)} · ${(result.amplitudes[bin] * multiplier).toFixed(unit === 'v' ? 7 : 4)} ${label} · ${result.dbfs[bin].toFixed(2)} dBFS`;
+      });
+    }
+    set(data) { this.data = data; this.draw(); }
+    draw() {
+      const rect = this.canvas.getBoundingClientRect(); if (!rect.width || !rect.height) return;
+      const dpr = root.devicePixelRatio || 1, width = rect.width, height = rect.height;
+      this.canvas.width = Math.round(width * dpr); this.canvas.height = Math.round(height * dpr);
+      const ctx = this.canvas.getContext('2d'); ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+      ctx.clearRect(0, 0, width, height);
+      if (!this.data) return;
+      const { result, min, max, unit, multiplier, yMode, manualMin, manualMax } = this.data;
+      const left = 65, right = width - 20, top = 30, bottom = height - 40;
+      const start = Math.max(0, Math.ceil(min / result.binHz)), end = Math.min(result.amplitudes.length - 1, Math.floor(max / result.binHz));
+      let peak = unit === 'dbfs' ? -300 : 0;
+      for (let k = start; k <= end; k++) peak = Math.max(peak, unit === 'dbfs' ? result.dbfs[k] : result.amplitudes[k] * multiplier);
+      let ymax = unit === 'dbfs' ? Math.max(-140, Math.ceil(peak / 10) * 10) : Math.max(1e-9, peak * 1.12);
+      let ymin = unit === 'dbfs' ? ymax - 120 : 0;
+      if (yMode === 'full') { ymin = unit === 'dbfs' ? -120 : 0; ymax = unit === 'dbfs' ? 0 : result.fullScale * multiplier; }
+      if (yMode === 'manual') { ymin = manualMin; ymax = manualMax; }
+      else { $('fft-y-min').value = Number(ymin.toPrecision(9)); $('fft-y-max').value = Number(ymax.toPrecision(9)); }
+      const x = hz => left + (hz - min) * (right - left) / (max - min);
+      const y = value => bottom - (Math.max(ymin, value) - ymin) * (bottom - top) / (ymax - ymin);
+      ctx.font = '12px "Segoe UI", "Microsoft YaHei", sans-serif'; ctx.fillStyle = '#9baec4';
+      ctx.textAlign = 'left'; ctx.fillText(unit === 'dbfs' ? 'dBFS · 单边幅度谱' : unit === 'mv' ? 'ADC 端 mV · 峰值谱' : unit === 'v' ? 'ADC 端 V · 峰值谱' : '码值 · 峰值谱', left, 17);
+      for (let t = 0; t <= 4; t++) {
+        const value = ymax - (ymax - ymin) * t / 4, yy = top + (bottom - top) * t / 4;
+        ctx.strokeStyle = '#233449'; ctx.beginPath(); ctx.moveTo(left, yy); ctx.lineTo(right, yy); ctx.stroke();
+        ctx.textAlign = 'right'; ctx.fillText(Number(value.toPrecision(4)).toString(), left - 8, yy + 4);
+      }
+      const ticks = width < 500 ? 2 : 4;
+      for (let t = 0; t <= ticks; t++) {
+        const hz = min + (max - min) * t / ticks;
+        ctx.textAlign = 'center'; ctx.fillText(Number((hz / 1000).toPrecision(5)).toString(), x(hz), height - 19);
+      }
+      ctx.textAlign = 'right'; ctx.fillText('频率 / kHz', right, height - 2);
+      ctx.save(); ctx.beginPath(); ctx.rect(left, top, right - left, bottom - top); ctx.clip();
+      ctx.strokeStyle = '#78aefb'; ctx.lineWidth = 1.2; ctx.beginPath();
+      // 每列取最大谱幅，宽频段下保留窄峰，频点 CSV 仍保留完整计算结果。
+      const step = Math.max(1, Math.ceil((end - start + 1) / (right - left))); let connected = false;
+      for (let k = start; k <= end; k += step) {
+        let best = k;
+        for (let j = k + 1; j <= Math.min(end, k + step - 1); j++) if (result.amplitudes[j] > result.amplitudes[best]) best = j;
+        const value = unit === 'dbfs' ? result.dbfs[best] : result.amplitudes[best] * multiplier;
+        if (connected) ctx.lineTo(x(best * result.binHz), y(value)); else ctx.moveTo(x(best * result.binHz), y(value));
+        connected = true;
+      }
+      ctx.stroke();
+      if (result.target && result.target.hz >= min && result.target.hz <= max) {
+        ctx.strokeStyle = '#ffb363'; ctx.setLineDash([5, 4]); ctx.beginPath();
+        ctx.moveTo(x(result.target.hz), top); ctx.lineTo(x(result.target.hz), bottom); ctx.stroke(); ctx.setLineDash([]);
+      }
+      const strongest = result.peaks[0];
+      if (strongest && strongest.hz >= min && strongest.hz <= max) {
+        ctx.fillStyle = '#52dcc8'; ctx.beginPath();
+        ctx.arc(x(strongest.hz), y(unit === 'dbfs' ? strongest.dbfs : strongest.amplitude * multiplier), 4, 0, Math.PI * 2); ctx.fill();
+      }
+      ctx.restore();
+    }
+  }
+
+  class Panel {
+    constructor() {
+      this.context = null; this.cache = null; this.result = null;
+      this.plot = new SpectrumPlot($('fft-canvas'));
+      for (const id of ['fft-scope', 'fft-size', 'fft-window', 'fft-remove-dc', 'fft-component', 'fft-reference', 'fft-x-min', 'fft-x-max', 'fft-y-mode', 'fft-y-min', 'fft-y-max']) {
+        $(id).addEventListener('change', () => this.update(this.context));
+      }
+      $('fft-unit').addEventListener('change', () => { $('fft-y-mode').value = 'auto'; this.update(this.context); });
+      $('fft-full-range').addEventListener('click', () => { $('fft-x-min').value = $('fft-x-max').value = '0'; this.update(this.context); });
+      $('fft-reference-range').addEventListener('click', () => {
+        if (!this.result?.target) return;
+        const center = this.result.target.hz, half = Math.max(this.result.recordHz * 8, center * .2);
+        $('fft-x-min').value = Math.max(0, (center - half) / 1000).toFixed(3);
+        $('fft-x-max').value = Math.min(this.result.sampleRate / 2, center + half) / 1000;
+        this.update(this.context);
+      });
+      $('fft-export').addEventListener('click', () => {
+        if (!this.result) return;
+        const url = URL.createObjectURL(new Blob([N6Spectrum.csv(this.result)], { type: 'text/csv;charset=utf-8' }));
+        const link = document.createElement('a'); link.href = url;
+        link.download = `FFT_CH${this.context.channel + 1}_${this.result.count}_samples.csv`;
+        document.body.appendChild(link); link.click(); link.remove(); setTimeout(() => URL.revokeObjectURL(url), 30000);
+      });
+    }
+    update(context) {
+      this.context = context;
+      if (!context?.frame) return;
+      const { frame, channel, rate, start, count, fullScaleVpp } = context, raw = frame.kind === 'raw';
+      const yMode = $('fft-y-mode').value, manualMin = Number($('fft-y-min').value), manualMax = Number($('fft-y-max').value);
+      $('fft-y-min').disabled = $('fft-y-max').disabled = yMode !== 'manual';
+      $('fft-component-field').hidden = raw;
+      for (const value of ['mv', 'v']) $('fft-unit').querySelector(`[value="${value}"]`).disabled = !raw;
+      if (!raw && ['mv', 'v'].includes($('fft-unit').value)) $('fft-unit').value = 'dbfs';
+      $('fft-title').textContent = `FFT 频谱 · CH${channel + 1}${raw ? ' ADC' : ` ${$('fft-component').value.toUpperCase()}`}`;
+      try {
+        if (yMode === 'manual' && (!$('fft-y-min').value || !$('fft-y-max').value || !Number.isFinite(manualMin)
+          || !Number.isFinite(manualMax) || manualMin >= manualMax || !Number.isFinite(manualMax - manualMin))) throw new Error('FFT Y 轴范围无效：最小值必须小于最大值。');
+        const reference = Number($('fft-reference').value), limit = Number($('fft-size').value);
+        if (!Number.isFinite(reference) || reference < 0) throw new Error('参考频率应为非负数；填 0 可关闭参考线。');
+        const visible = $('fft-scope').value === 'visible', begin = visible ? start : 0, length = visible ? count : frame.groups;
+        const key = [channel, rate, begin, length, limit, $('fft-window').value, $('fft-remove-dc').checked, $('fft-component').value, reference].join('|');
+        if (!this.cache || this.cache.frame !== frame || this.cache.key !== key) {
+          const selected = N6Spectrum.frameSamples(frame, channel, begin, length, limit, $('fft-component').value);
+          const result = N6Spectrum.analyze(selected.samples, { sampleRate: rate, window: $('fft-window').value,
+            removeDC: $('fft-remove-dc').checked, fullScale: selected.fullScale, targetHz: reference * 1000 });
+          this.cache = { frame, key, selected, result };
+        }
+        const { selected, result } = this.cache; this.result = result;
+        const min = Number($('fft-x-min').value) * 1000, requestedMax = Number($('fft-x-max').value) * 1000;
+        const max = requestedMax === 0 ? rate / 2 : Math.min(rate / 2, requestedMax);
+        if (!Number.isFinite(min) || !Number.isFinite(max) || min < 0 || max <= min) throw new Error('频率范围无效：下限需小于上限，且不能超出采样率的一半。');
+        $('fft-results').hidden = false; $('fft-error').hidden = true; $('fft-export').disabled = false;
+        $('fft-reference-range').disabled = !result.target;
+        const peak = result.peaks[0];
+        $('fft-peak').textContent = peak ? frequency(peak.hz) : '无明显交流峰';
+        $('fft-points').textContent = `${result.count.toLocaleString('en-US')} / ${result.size.toLocaleString('en-US')}`;
+        $('fft-spacing').textContent = `${result.binHz.toFixed(3)} Hz`;
+        $('fft-target').textContent = result.target ? `${result.target.dbfs.toFixed(2)} dBFS` : reference ? '超出 Nyquist 范围' : '已关闭';
+        $('fft-target-label').textContent = reference ? `${reference} kHz 处幅度` : '参考频率';
+        const source = raw ? 'ADC' : `${$('fft-component').value.toUpperCase()} 实数分量，非复数基带谱`;
+        const warnings = [];
+        if (selected.excluded) warnings.push(`选取最长连续有效段，排除 ${selected.excluded} 组`);
+        if (selected.capped) warnings.push(`点数上限截取前 ${selected.used} 点，未降低采样率`);
+        $('fft-description').textContent = `${source} · 起始组 ${selected.start} · 时长 ${(result.duration * 1e6).toFixed(3)} μs · 记录倒数 ${result.recordHz.toFixed(3)} Hz${warnings.length ? ' · ' + warnings.join('；') : ''}`;
+        $('fft-assessment').textContent = result.target && peak && Math.abs(peak.hz - result.target.hz) > result.recordHz * 2
+          ? `最强峰与参考 ${frequency(result.target.hz)} 不同。参考线只用于对照，不会改变测量结果。`
+          : '最强峰是所选数据中的最大交流谱峰，不一定等于信号源基频。';
+        const body = $('fft-peaks'); body.replaceChildren();
+        result.peaks.slice(0, 5).forEach((p, index) => {
+          const tr = document.createElement('tr');
+          [index + 1, frequency(p.hz), `${p.dbfs.toFixed(2)} dBFS`, `${(p.dbfs - peak.dbfs).toFixed(2)} dB`, p.amplitude.toFixed(3)].forEach(value => {
+            const td = document.createElement('td'); td.textContent = value; tr.appendChild(td);
+          }); body.appendChild(tr);
+        });
+        if (!result.peaks.length) { const tr = document.createElement('tr'), td = document.createElement('td'); td.colSpan = 5; td.textContent = '没有超过数值噪声阈值的交流谱峰'; tr.appendChild(td); body.appendChild(tr); }
+        this.plot.set({ result, min, max, unit: $('fft-unit').value, yMode, manualMin, manualMax,
+          multiplier: raw && ['mv', 'v'].includes($('fft-unit').value)
+            ? fullScaleVpp * ($('fft-unit').value === 'mv' ? 1000 : 1) / 16384 : 1 });
+      } catch (error) {
+        this.result = null; $('fft-results').hidden = true; $('fft-export').disabled = true;
+        $('fft-error').hidden = false; $('fft-error').textContent = error.message;
+      }
+    }
+  }
+  root.N6SpectrumPanel = { Panel };
+})(globalThis);
+
+</script>
+  <script>
+/**
+ * @File:
+ * @Description:
+ */
+(function () {
+  'use strict';
+  const $ = id => document.getElementById(id);
+  const state = { frames: [], frame: null, name: '', peer: '', demo: false, channel: 0,
+    compare: false, start: 0, count: 4000, showBlank: false, amplitude: false,
+    time: false, rate: 500000, yMode: 'auto', yMin: -12, yMax: 12,
+    input: null, rawUnit: 'code', fullScale: 2 };
+  let plots = [], drawPending = false, importGeneration = 0;
+  const number = value => value.toLocaleString('en-US');
+  const fixed = value => value === null ? '—' : value.toFixed(3);
+  const isRaw = () => state.frame?.kind === 'raw';
+  const channelCount = () => isRaw() ? state.frame.channels : 4;
+  const scale = () => isRaw() && state.rawUnit !== 'code' ? N6Raw.millivolts(1, state.fullScale) / (state.rawUnit === 'v' ? 1000 : 1) : 1;
+  const unit = () => isRaw() && state.rawUnit !== 'code' ? `ADC 端等效 ${state.rawUnit === 'v' ? 'V' : 'mV'}` : '整数码值';
+  const channels = () => Array.from({ length: channelCount() }, (_, c) => c);
+  const spectrum = new N6SpectrumPanel.Panel();
+
+  function tableRow(element, values, tag = 'td') {
+    element.replaceChildren(...values.map(value => {
+      const cell = document.createElement(tag); cell.textContent = value; return cell;
+    }));
+  }
+
+  // 传输格式与显示设置分开：修改格式后由按钮重新解析，避免悄悄把已载入的 IQ 当成 RAW。
+  function rawOptions() {
+    return { channels: Number($('raw-channels').value), container: $('raw-container').value,
+      encoding: $('raw-encoding').value, endian: $('raw-endian').value, layout: $('raw-layout').value,
+      skipHead: Number($('raw-head').value), skipTail: Number($('raw-tail').value),
+      expectedGroups: Number($('raw-expected').value) };
+  }
+
+  function formatControls() {
+    const raw = $('data-mode').value === 'raw', framed = $('raw-container').value === 'v1';
+    $('raw-settings').hidden = !raw;
+    ['raw-layout', 'raw-head', 'raw-tail'].forEach(id => $(id).disabled = framed);
+    if (framed) { $('raw-layout').value = 'interleaved'; $('raw-head').value = $('raw-tail').value = '0'; }
+  }
+
+  function renderChannels() {
+    if (state.channel >= channelCount()) state.channel = 0;
+    $('channel-picker').replaceChildren(...channels().map(channel => {
+      const button = document.createElement('button'); button.dataset.channel = channel;
+      button.textContent = `CH${channel + 1}`; button.classList.toggle('selected', channel === state.channel);
+      button.setAttribute('aria-pressed', String(channel === state.channel)); return button;
+    }));
+  }
+
+  function message(text, error) {
+    const el = $('message'); el.hidden = !text; el.classList.toggle('error', Boolean(error));
+    el.setAttribute('role', error ? 'alert' : 'status'); el.textContent = text;
+  }
+
+  function firstGroup() { return state.frame && !state.showBlank && state.frame.firstValid >= 0 ? state.frame.firstValid : 0; }
+  function setRange(start, count) {
+    if (!state.frame) return;
+    const first = firstGroup(), available = state.frame.groups - first;
+    state.count = Math.max(1, Math.min(available, Math.round(count)));
+    state.start = Math.max(first, Math.min(state.frame.groups - state.count, Math.round(start)));
+    requestDraw();
+  }
+
+  function autoDomain(channels) {
+    if (state.yMode === 'manual') return [state.yMin, state.yMax];
+    if (state.yMode === 'full') {
+      if (isRaw()) return [-8192 * scale(), 8191 * scale()];
+      return state.amplitude ? [0, Math.SQRT2 * 32768] : [-32768, 32767];
+    }
+    const frame = state.frame; let peak = 0;
+    for (let g = state.start; g < state.start + state.count; g++) {
+      if (frame.blank[g] && !state.showBlank) continue;
+      for (const c of channels) {
+        if (isRaw()) peak = Math.max(peak, Math.abs(frame.adc[g * frame.channels + c] * scale()));
+        else {
+          const i = frame.iq[g * 8 + c * 2], q = frame.iq[g * 8 + c * 2 + 1];
+          peak = Math.max(peak, state.amplitude ? Math.hypot(i, q) : Math.max(Math.abs(i), Math.abs(q)));
+        }
+      }
+    }
+    const base = Math.max(isRaw() ? scale() : 1, peak * 1.12), magnitude = 10 ** Math.floor(Math.log10(base));
+    const limit = Math.ceil(base / magnitude * 5) * magnitude / 5;
+    return !isRaw() && state.amplitude ? [0, limit] : [-limit, limit];
+  }
+
+  function requestDraw() {
+    if (drawPending) return;
+    drawPending = true;
+    requestAnimationFrame(() => { drawPending = false; draw(); });
+  }
+
+  function hover(info) {
+    const time = state.time ? ` · ${(info.group * 1000 / state.rate).toFixed(3)} ms` : '';
+    const values = isRaw() ? `ADC ${info.value}${state.rawUnit !== 'code' ? ` · ${(info.value * scale()).toFixed(state.rawUnit === 'v' ? 7 : 4)} ${state.rawUnit === 'v' ? 'V' : 'mV'}` : ''}`
+      : `I ${info.i} · Q ${info.q} · 幅度 ${Math.hypot(info.i, info.q).toFixed(3)}`;
+    $('hover-readout').textContent = `CH${info.channel + 1} · 组 ${number(info.group)}${time} · ${values}${info.blank ? ' · BLANK 预热无效' : ''}`;
+  }
+
+  function createPlots() {
+    plots.forEach(plot => plot.dispose()); plots = [];
+    const container = $('plots'); container.replaceChildren(); container.classList.toggle('compare', state.compare);
+    const visible = state.compare ? channels() : [state.channel];
+    for (const channel of visible) {
+      const wrap = document.createElement('div'); wrap.className = 'plot-wrap';
+      const canvas = document.createElement('canvas'); canvas.setAttribute('aria-label', `CH${channel + 1} ${isRaw() ? 'ADC' : state.amplitude ? '幅度' : 'I/Q'} 波形`);
+      wrap.appendChild(canvas); container.appendChild(wrap);
+      const plot = new IQPlot.Plot(canvas, setRange, hover); plot.channel = channel; plots.push(plot);
+    }
+  }
+
+  function draw() {
+    if (!state.frame) return;
+    const domain = autoDomain(plots.map(plot => plot.channel));
+    plots.forEach(plot => plot.set({ frame: state.frame, channel: plot.channel,
+      start: state.start, count: state.count, amplitude: !isRaw() && state.amplitude, domain,
+      showBlank: state.showBlank, time: state.time, rate: state.rate, scale: scale(), unit: unit() }));
+    $('range-start').value = state.start; $('range-start').min = firstGroup();
+    $('range-start').max = state.frame.groups - 1;
+    $('range-count').value = state.count; $('range-count').max = state.frame.groups - firstGroup();
+    $('pan-range').min = firstGroup(); $('pan-range').max = state.frame.groups - state.count; $('pan-range').value = state.start;
+    $('pan-range').disabled = state.count >= state.frame.groups - firstGroup();
+    $('range-description').textContent = `${number(state.start)}–${number(state.start + state.count - 1)} / ${number(state.frame.groups)} 组`;
+    $('plot-title').textContent = `${state.compare ? `${channelCount()} 通道` : `CH${state.channel + 1}`} · ${isRaw() ? '原始 ADC' : state.amplitude ? 'I/Q 幅度' : 'I / Q'}`;
+    $('plot-description').textContent = `${state.time ? '时间轴按手动采样率换算' : '横轴为组序号'} · 纵轴为${unit()}`;
+    $('legend-i-label').textContent = isRaw() ? 'ADC 实线' : state.amplitude ? '幅度' : 'I 实线';
+    $('legend-q-label').hidden = isRaw() || state.amplitude;
+    document.querySelector('.legend-q').hidden = isRaw() || state.amplitude;
+    if (state.yMode !== 'manual') { $('y-min').value = domain[0]; $('y-max').value = domain[1]; }
+    if (document.querySelector('.data-details').open) renderData();
+    spectrum.update({ frame: state.frame, channel: state.channel, start: state.start,
+      count: state.count, rate: state.rate, fullScaleVpp: state.fullScale });
+  }
+
+  function renderStats() {
+    const frame = state.frame, body = $('stats-body'); body.replaceChildren();
+    $('stats-title').textContent = `${channelCount()} 通道统计`;
+    $('stats-note').textContent = isRaw() ? `全片段有效组 · ${unit()}；去直流 RMS = 标准差；满量程码点按原始 ±端点统计。`
+      : '按全帧有效组计算，始终排除 BLANK 预热数据。';
+    tableRow($('stats-head'), isRaw() ? ['通道', 'ADC 范围', '均值', 'RMS', '去直流 RMS', '峰峰值', '满量程码点']
+      : ['通道', 'I 范围', 'Q 范围', 'I 均值', 'Q 均值', 'I RMS', 'Q RMS'], 'th');
+    frame.stats.forEach((s, c) => {
+      const tr = document.createElement('tr'); tr.classList.toggle('selected', !state.compare && c === state.channel);
+      const f = value => value === null ? '—' : scale() === 1 ? String(value) : (value * scale()).toFixed(4);
+      const values = isRaw() ? [`CH${c + 1}`, frame.valid ? `${f(s.min)} ～ ${f(s.max)}` : '—',
+        fixed(s.mean === null ? null : s.mean * scale()), fixed(s.rms === null ? null : s.rms * scale()),
+        fixed(s.acRms === null ? null : s.acRms * scale()), frame.valid ? f(s.max - s.min) : '—', number(s.railCount)]
+        : [`CH${c + 1}`, frame.valid ? `${s.iMin} ～ ${s.iMax}` : '—', frame.valid ? `${s.qMin} ～ ${s.qMax}` : '—', fixed(s.iMean), fixed(s.qMean), fixed(s.iRms), fixed(s.qRms)];
+      tableRow(tr, values);
+      body.appendChild(tr);
+    });
+  }
+
+  function renderData() {
+    if (!state.frame) return;
+    const body = $('data-body'); body.replaceChildren();
+    $('data-summary').textContent = isRaw() ? '查看当前窗口的原始 ADC 码值' : '查看当前窗口的原始 I/Q 数值';
+    tableRow($('data-head'), ['组序号', 'BLANK', ...(isRaw() ? channels().map(c => `ADC${c + 1}`)
+      : ['I0', 'Q0', 'I1', 'Q1', 'I2', 'Q2', 'I3', 'Q3'])], 'th');
+    const end = Math.min(state.start + state.count, state.start + 100);
+    for (let g = state.start; g < end; g++) {
+      const tr = document.createElement('tr');
+      const values = [g, state.frame.blank[g], ...(isRaw() ? state.frame.adc.subarray(g * channelCount(), (g + 1) * channelCount()) : state.frame.iq.subarray(g * 8, g * 8 + 8))];
+      tableRow(tr, values);
+      body.appendChild(tr);
+    }
+  }
+
+  function selectFrame(index) {
+    state.frame = state.frames[index]; const frame = state.frame;
+    state.start = firstGroup(); state.count = frame.groups - state.start;
+    $('frame-select').value = String(index);
+    $('page-title').textContent = frame.ping === null ? 'RAW · 原始 ADC 片段' : `PING ${frame.ping} · ${isRaw() ? 'RAW ADC 帧' : '采集帧'}`;
+    $('page-subtitle').textContent = `${state.demo ? '模拟演示数据，非设备实测' : state.name} · 第 ${index + 1} / ${state.frames.length} 帧`;
+    const unchecked = isRaw() && !frame.framed;
+    $('frame-state').textContent = unchecked ? 'RAW 已解析 · 完整性未知' : !frame.valid ? '无有效组' : frame.quality ? '帧完整 · 有饱和标记' : '帧格式完整';
+    $('frame-state').className = 'state-badge' + ((unchecked || !frame.valid || frame.quality) ? ' warning' : '');
+    $('metric-ping').textContent = frame.ping === null ? '无帧编号' : String(frame.ping).padStart(3, '0');
+    $('metric-groups').textContent = `${number(frame.valid)} / ${number(frame.groups)}`;
+    $('metric-bytes').textContent = `${number(frame.bytes)} B`;
+    $('metric-quality').textContent = `${frame.blankCount} / ${frame.quality === null ? 'SAT 未提供' : frame.quality ? 'SAT=1' : 'SAT=0'}`;
+    ['export-bin', 'export-csv', 'range-start', 'range-count'].forEach(id => $(id).disabled = false);
+    $('measure-field').hidden = isRaw();
+    $('voltage-settings').hidden = !isRaw(); $('blank-field').hidden = unchecked;
+    $('compare-view').textContent = isRaw() ? '全部通道' : '四路对比';
+    $('rate-label').textContent = isRaw() ? 'ADC 实际采样率 · 组/s' : 'I/Q 采样率 · 组/s';
+    $('rate-note').textContent = isRaw() ? '默认 24 MSPS 为当前板级配置；若 FPGA 丢点或抽取，请填写实际输出率。'
+      : '采样率为手动设置，V1 帧不携带此字段。当前 N6 测试为 500000 组/s。';
+    $('format-footer').textContent = isRaw() ? `RAW · ${frame.channels} 通道 · ${frame.config.encoding} · ${frame.config.endian}-endian`
+      : 'FPGA V1 · 四通道 · int16 little-endian';
+    $('integrity-footer').textContent = unchecked ? '纯数据无长度、帧号和 CRC，无法判断是否丢包；请核对预期组数。' : '格式与长度检查不等于 CRC 校验；当前协议无 CRC。';
+    renderChannels(); createPlots(); renderStats(); renderData(); requestDraw();
+    $('hover-readout').textContent = '滚轮缩放横轴 · 按住拖动平移';
+  }
+
+  function load(result, name, demo) {
+    const previousRaw = isRaw(), nextRaw = result.frames[0].kind === 'raw';
+    state.frames = result.frames; state.name = name; state.peer = result.peer; state.demo = demo;
+    if (previousRaw !== nextRaw) {
+      state.rate = nextRaw ? 24000000 : 500000; $('sample-rate').value = state.rate;
+      $('y-mode').value = 'auto'; state.yMode = 'auto'; $('y-min').disabled = $('y-max').disabled = true;
+    }
+    $('frame-select').replaceChildren(...state.frames.map((frame, index) => new Option(`${frame.ping === null ? 'RAW' : `PING ${frame.ping}`} · ${number(frame.groups)} 组`, String(index))));
+    $('frame-select').disabled = false; $('file-name').textContent = name;
+    $('source-label').textContent = `${demo ? '模拟数据' : (result.peer || 'BIN / 纯 HEX')} · 共 ${state.frames.length} 帧 · 原始数据 ${number(result.sourceBytes)} B`;
+    selectFrame(0);
+    message(demo ? '当前为模拟演示。导入你的采集记录后可查看实测波形。'
+      : nextRaw ? `RAW 按手动格式载入。${state.frame.framed ? '已核对外壳长度和状态，未做 CRC 校验。' : '只检查整组对齐和码值；无帧壳无法确认整帧收齐。'} CSV 保留 ADC 码值，电压为 ADC 端标称换算。`
+        : `已载入 ${state.frames.length} 个完整帧。V1 无 CRC，当前仅检查长度、帧头帧尾和状态字段。`, false);
+  }
+
+  function reparse() {
+    if (!state.input) return;
+    try {
+      const { content, name } = state.input;
+      const result = $('data-mode').value === 'raw' ? N6Raw.parse(content, name, rawOptions()) : N6IQ.parse(content, name);
+      load(result, name, false);
+    } catch (error) { message(`解析失败：${error.message}${state.frame ? ' 当前保留上一次成功载入的数据。' : ''}`, true); }
+  }
+
+  async function importFile(file) {
+    if (!file) return;
+    const generation = ++importGeneration;
+    message(`正在读取 ${file.name} …`, false);
+    try {
+      if (file.size > 64 * 1024 * 1024) throw new Error('文件超过 64 MiB，请分帧保存后导入。');
+      const content = /\.bin$/i.test(file.name) ? await file.arrayBuffer() : await file.text();
+      if (generation !== importGeneration) return;
+      state.input = { content, name: file.name }; $('reparse-button').disabled = false;
+      reparse();
+    } catch (error) {
+      if (generation === importGeneration) message(`导入失败：${error.message}${state.frame ? ' 当前保留上一次成功载入的数据。' : ''}`, true);
+    }
+    $('file-input').value = '';
+  }
+
+  function applyY() {
+    const manual = $('y-mode').value === 'manual';
+    $('y-min').disabled = $('y-max').disabled = !manual;
+    const min = Number($('y-min').value), max = Number($('y-max').value);
+    if (manual && (!$('y-min').value || !$('y-max').value || !Number.isFinite(min) || !Number.isFinite(max) || min >= max || !Number.isFinite(max - min))) {
+      message('纵轴范围无效：最小值必须小于最大值。', true); return;
+    }
+    state.yMode = $('y-mode').value; state.yMin = min; state.yMax = max;
+    message('', false); requestDraw();
+  }
+
+  function download(data, type, extension) {
+    if (!state.frame) return;
+    const url = URL.createObjectURL(new Blob([data], { type }));
+    const link = document.createElement('a'); link.href = url;
+    link.download = `${isRaw() ? 'RAW' : 'PING'}_${state.frame.ping ?? 'SEGMENT'}_${state.frame.groups}_groups${state.demo ? '_SIMULATED' : ''}.${extension}`;
+    document.body.appendChild(link); link.click(); link.remove(); setTimeout(() => URL.revokeObjectURL(url), 30000);
+  }
+
+  $('import-button').addEventListener('click', () => $('file-input').click());
+  $('drop-zone').addEventListener('click', () => $('file-input').click());
+  $('file-input').addEventListener('change', () => importFile($('file-input').files[0]));
+  ['dragenter', 'dragover'].forEach(type => $('drop-zone').addEventListener(type, event => { event.preventDefault(); $('drop-zone').classList.add('dragging'); }));
+  ['dragleave', 'drop'].forEach(type => $('drop-zone').addEventListener(type, () => $('drop-zone').classList.remove('dragging')));
+  $('drop-zone').addEventListener('drop', event => { event.preventDefault(); importFile(event.dataTransfer.files[0]); });
+  // 防止拖到页面其他地方时浏览器直接打开日志，离开分析页。
+  window.addEventListener('dragover', event => event.preventDefault());
+  window.addEventListener('drop', event => { event.preventDefault(); if (event.target !== $('drop-zone') && !$('drop-zone').contains(event.target)) importFile(event.dataTransfer.files[0]); });
+  $('demo-button').addEventListener('click', () => {
+    ++importGeneration; state.input = null; $('reparse-button').disabled = true;
+    if ($('data-mode').value === 'raw') load(N6Raw.demo({ channels: Number($('raw-channels').value) }), '模拟 RAW 正弦演示', true);
+    else { const frames = N6IQ.demo(); load({ frames, peer: '', sourceBytes: frames[0].bytes }, '模拟 I/Q 演示', true); }
+  });
+  $('data-mode').addEventListener('change', formatControls); $('raw-container').addEventListener('change', formatControls);
+  $('reparse-button').addEventListener('click', reparse);
+  $('frame-select').addEventListener('change', () => selectFrame(Number($('frame-select').value)));
+  $('channel-picker').addEventListener('click', event => {
+    const button = event.target.closest('[data-channel]'); if (!button) return;
+    state.channel = Number(button.dataset.channel);
+    document.querySelectorAll('[data-channel]').forEach(item => { const selected = item === button; item.classList.toggle('selected', selected); item.setAttribute('aria-pressed', String(selected)); });
+    if (state.frame) { if (!state.compare) createPlots(); renderStats(); requestDraw(); }
+  });
+  function setLayout(compare) {
+    state.compare = compare;
+    $('single-view').classList.toggle('active', !compare); $('compare-view').classList.toggle('active', compare);
+    $('single-view').setAttribute('aria-pressed', String(!compare)); $('compare-view').setAttribute('aria-pressed', String(compare));
+    if (state.frame) { createPlots(); renderStats(); requestDraw(); }
+  }
+  $('single-view').addEventListener('click', () => setLayout(false)); $('compare-view').addEventListener('click', () => setLayout(true));
+  $('measure').addEventListener('change', () => { state.amplitude = $('measure').value === 'amplitude'; requestDraw(); });
+  $('show-blank').addEventListener('change', () => { state.showBlank = $('show-blank').checked; if (state.frame) setRange(firstGroup(), state.count); });
+  $('x-unit').addEventListener('change', () => { state.time = $('x-unit').value === 'time'; requestDraw(); });
+  $('sample-rate').addEventListener('change', () => {
+    const rate = Number($('sample-rate').value);
+    if (!Number.isFinite(rate) || rate < 1 || rate > 1000000000) { message('采样率应为 1～1000000000 组/s。', true); return; }
+    state.rate = rate; requestDraw();
+  });
+  function voltageControls() {
+    const fullScale = Number($('full-scale').value);
+    try { N6Raw.millivolts(1, fullScale); }
+    catch (error) { message(error.message, true); return; }
+    state.fullScale = fullScale; state.rawUnit = $('raw-unit').value;
+    $('y-mode').value = 'auto'; state.yMode = 'auto'; $('y-min').disabled = $('y-max').disabled = true;
+    if (state.frame) renderStats(); message('', false); requestDraw();
+  }
+  $('raw-unit').addEventListener('change', voltageControls); $('full-scale').addEventListener('change', voltageControls);
+  ['y-mode', 'y-min', 'y-max'].forEach(id => $(id).addEventListener('change', applyY));
+  $('range-start').addEventListener('change', () => { if (!$('range-start').value || !Number.isFinite(Number($('range-start').value))) return; setRange(Number($('range-start').value), state.count); });
+  $('range-count').addEventListener('change', () => { if (!$('range-count').value || !Number.isFinite(Number($('range-count').value))) return; setRange(state.start, Number($('range-count').value)); });
+  $('pan-range').addEventListener('input', () => setRange(Number($('pan-range').value), state.count));
+  $('zoom-in').addEventListener('click', () => setRange(state.start + Math.round(state.count / 4), Math.round(state.count / 2)));
+  $('zoom-out').addEventListener('click', () => setRange(state.start - Math.round(state.count / 2), state.count * 2));
+  $('fit-button').addEventListener('click', () => { if (state.frame) setRange(firstGroup(), state.frame.groups); });
+  $('export-bin').addEventListener('click', () => download(state.frame.raw, 'application/octet-stream', 'bin'));
+  $('export-csv').addEventListener('click', () => { if (state.frame) download(isRaw() ? N6Raw.csv(state.frame) : N6IQ.csv(state.frame), 'text/csv;charset=utf-8', 'csv'); });
+  document.querySelector('.data-details').addEventListener('toggle', renderData);
+  // 初始只画坐标网格，不自动用模拟数据冒充采集结果。
+  const initial = new IQPlot.Plot($('main-canvas'), setRange, hover); plots.push(initial); initial.draw();
+})();
+
+</script>
+</body>
+</html>
