@@ -110,8 +110,35 @@
     }
   }
 
+  function renderMeasurement() {
+    const full = $('pp-scope').value === 'full';
+    const start = full ? 0 : state.start, count = full ? state.frame.groups : state.count;
+    const visible = state.compare ? channels() : [state.channel], cards = [];
+    const voltage = isRaw() && state.rawUnit !== 'code';
+    const valueUnit = voltage ? state.rawUnit === 'v' ? 'V' : 'mV' : '码';
+    const ppUnit = voltage ? `${valueUnit}pp` : '码';
+    const format = value => value === null ? '—' : !voltage && Number.isInteger(value) ? number(value)
+      : (value * scale()).toFixed(voltage ? state.rawUnit === 'v' ? 6 : 3 : 3);
+    for (const channel of visible) {
+      const measured = N6Measure.range(state.frame, channel, start, count, !isRaw() && state.amplitude);
+      for (const curve of measured.curves) {
+        const card = document.createElement('article'); card.className = 'pp-card';
+        card.dataset.ppChannel = channel; card.dataset.curve = curve.name;
+        const title = document.createElement('span'); title.textContent = `CH${channel + 1} · ${curve.name}${curve.name === '幅度' ? '峰峰差' : '峰峰值'}`;
+        const value = document.createElement('strong'); value.className = 'pp-value'; value.textContent = curve.pp === null ? '—' : `${format(curve.pp)} ${ppUnit}`;
+        const extrema = document.createElement('p'); extrema.className = 'pp-extrema';
+        extrema.textContent = curve.min === null ? '无有效采样点' : `最大 ${format(curve.max)} ${valueUnit} · 最小 ${format(curve.min)} ${valueUnit}`;
+        const points = document.createElement('small'); points.textContent = `有效点 ${number(measured.valid)} / ${number(measured.count)}`;
+        card.append(title, value, extrema, points); cards.push(card);
+      }
+    }
+    $('pp-readouts').replaceChildren(...cards);
+    $('pp-note').textContent = `${full ? '整帧' : '当前窗口'}：组 ${number(start)}～${number(start + count - 1)}。排除 BLANK，测量不受 Y 轴裁剪影响。${voltage ? '电压为 ADC 端等效值，未补偿前级增益。' : ''}`;
+  }
+
   function draw() {
     if (!state.frame) return;
+    renderMeasurement();
     const domain = autoDomain(plots.map(plot => plot.channel));
     plots.forEach(plot => plot.set({ frame: state.frame, channel: plot.channel,
       start: state.start, count: state.count, amplitude: !isRaw() && state.amplitude, domain,
@@ -286,6 +313,7 @@
   $('single-view').addEventListener('click', () => setLayout(false)); $('compare-view').addEventListener('click', () => setLayout(true));
   $('measure').addEventListener('change', () => { state.amplitude = $('measure').value === 'amplitude'; requestDraw(); });
   $('show-blank').addEventListener('change', () => { state.showBlank = $('show-blank').checked; if (state.frame) setRange(firstGroup(), state.count); });
+  $('pp-scope').addEventListener('change', requestDraw);
   $('x-unit').addEventListener('change', () => { state.time = $('x-unit').value === 'time'; requestDraw(); });
   $('sample-rate').addEventListener('change', () => {
     const rate = Number($('sample-rate').value);

@@ -20,6 +20,7 @@
 - RAW ADC 支持 1/2/4/8 通道、大小端、14 位对齐、通道交织/分块及手动跳过头尾。
 - 单通道与多通道对比；滚轮横轴缩放、拖动平移、精确选择组范围。
 - 时域与 FFT 各自提供独立的自适应、满量程及手动 Y 轴。
+- 时域图上方直接显示峰峰值、最大值、最小值和有效点数；支持当前窗口或整帧测量，RAW 电压单位显示 Vpp/mVpp。
 - RAW 显示整数码值、ADC 端等效 mV/V；FFT 显示 dBFS、码值峰值、ADC 端 mV/V 峰值。
 - FFT 支持 Hann/矩形窗、去直流、谱峰估计、参考频率线、完整数据/当前窗口分析。
 - 导出原始 BIN、整数数据 CSV、每个 FFT 频点的幅度 CSV。
@@ -90,6 +91,17 @@ ADC 端等效 V = signed14 × 满量程 Vpp / 16384
 - 0 dBFS 对应 RAW 的 8192 码峰值，或 I/Q 分量的 32768 码峰值，不是 dBV。
 - 频谱 CSV 保存 Hz、码值峰值和 dBFS，与显示单位无关。
 
+## 时域峰峰值
+
+时域图上方的读数使用 `峰峰值 = 最大值 - 最小值`，不使用 FFT/RMS 估计，也不使用 Canvas 显示抽点。
+
+- 默认“当前查看窗口”：随时域缩放、拖动和起始组/显示组数变化。
+- 选择“整帧有效数据”：范围固定为整帧，不受时域窗口变化影响。解析已有的 RAW/IQ 全帧统计会直接复用。
+- 始终排除 BLANK 无效点；Y 轴手动裁剪不会改变测量结果。只有一个有效点时峰峰值为 0，没有有效点时显示空值。
+- RAW 码值显示峰峰差；切换时域单位后显示 Vpp 或 mVpp，并标明最大/最小电压。电压仍是 ADC 端等效值，未折算前级增益。
+- I/Q 分别显示 I、Q 的峰峰差；幅度模式显示 `sqrt(I²+Q²)` 的最大最小差，不是 I 或 Q 的电压峰峰值。
+- 单通道显示当前通道；多通道对比显示所有正在绘制的通道读数。
+
 ## 完整性与隐私
 
 文件只在本机读取，不上传，不直接监听 UDP，也不与接收工具争用端口。
@@ -106,6 +118,7 @@ I/Q V1 检查帧头、帧尾、声明/实际长度和状态；纯 RAW 没有声�
 | `parser.js` | UDP HEX、I/Q V1、统计、I/Q CSV |
 | `raw-parser.js` | RAW 解码、ADC 统计、电压换算、RAW CSV |
 | `plot.js` | 时域 Canvas、峰值保留、缩放与拖动 |
+| `measure.js` | 时域峰峰值、窗口/整帧范围、有效点计数 |
 | `fft.js` | FFT、幅度标定、连续段、谱峰与参考频率 |
 | `fft-panel.js` | 频谱界面、Y 轴、参考线、频谱导出 |
 | `app.js` | 导入、界面状态和模块连接 |
@@ -123,6 +136,7 @@ powershell -File build.ps1
 node tests/parser.test.cjs
 node tests/raw-parser.test.cjs
 node tests/fft.test.cjs
+node tests/measure.test.cjs
 powershell -File build.ps1
 node tests/browser.test.cjs
 ```

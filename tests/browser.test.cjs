@@ -135,10 +135,20 @@ async function main() {
   assert(await evaluate('document.getElementById("sample-rate").value === "24000000"'));
   assert(await evaluate('document.getElementById("legend-q-label").hidden'));
   assert(await evaluate('document.querySelector("#stats-body tr td:nth-child(2)").textContent === "-8192 ～ 0"'));
+  await waitFor(() => evaluate('document.querySelector("#pp-readouts .pp-value").textContent === "8,192 码"'), 'RAW code peak-to-peak');
   await select('raw-unit', 'mv');
   await waitFor(() => evaluate('document.querySelector("#stats-body tr td:nth-child(2)").textContent === "-1000.0000 ～ 0.0000"'), 'ADC voltage scale');
+  await waitFor(() => evaluate('document.querySelector("#pp-readouts .pp-value").textContent === "1000.000 mVpp"'), 'mVpp');
   await select('raw-unit', 'v');
   assert(await evaluate('document.querySelector("#stats-body tr td:nth-child(2)").textContent === "-1.0000 ～ 0.0000"'));
+  await waitFor(() => evaluate('document.querySelector("#pp-readouts .pp-value").textContent === "1.000000 Vpp"'), 'Vpp');
+  await select('range-count', '1');
+  await waitFor(() => evaluate('document.querySelector("#pp-readouts .pp-value").textContent === "0.000000 Vpp"'), 'visible Vpp');
+  await select('pp-scope', 'full');
+  await waitFor(() => evaluate('document.querySelector("#pp-readouts .pp-value").textContent === "1.000000 Vpp"'), 'full-frame Vpp independent of zoom');
+  await select('y-mode', 'manual'); await select('y-min', '-0.1'); await select('y-max', '0.1');
+  await waitFor(() => evaluate('document.querySelector("#pp-readouts .pp-value").textContent === "1.000000 Vpp"'), 'Vpp independent of Y clipping');
+  await select('range-count', '2'); await select('pp-scope', 'visible');
   await select('y-mode', 'full');
   await waitFor(() => evaluate('document.getElementById("y-min").value === "-1" && Number(document.getElementById("y-max").value) === 8191/8192'), 'time full-scale voltage axis');
   await select('y-mode', 'auto');
@@ -226,7 +236,7 @@ async function main() {
   assert(await evaluate('document.documentElement.scrollWidth <= 390'), 'Mobile horizontal overflow');
   await screenshot('mobile.png', true);
   assert.equal(errors.length, 0, JSON.stringify(errors)); assert.equal(external.length, 0, 'Unexpected network access');
-  console.log('PASS browser: offline IQ/RAW, exact exports, 100k, FFT sine/real capture, target 501k, windows, units, scope, CSV, error recovery; narrow layout, no external requests');
+  console.log('PASS browser: offline IQ/RAW, time Vpp/code/mV, visible/full scope and Y clipping, FFT and axis controls, exports, narrow layout, no external requests');
   console.log('Screenshots: ' + output);
 }
 main().catch(async error => {

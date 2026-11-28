@@ -49,6 +49,11 @@
       <section class="plot-panel">
         <div class="plot-heading"><div><h3 id="plot-title">CH1 · I / Q</h3><p id="plot-description">纵轴为 FPGA 输出整数码值</p></div><div class="plot-tabs" aria-label="图表布局"><button id="single-view" class="active" aria-pressed="true">单通道</button><button id="compare-view" aria-pressed="false">四路对比</button></div></div>
         <div class="plot-controls"><div class="scale-controls"><label>纵轴<select id="y-mode"><option value="auto">自适应</option><option value="full">最大 Y 轴 · 满量程</option><option value="manual">手动范围</option></select></label><label>最小<input id="y-min" type="number" step="any" value="-12" disabled></label><label>最大<input id="y-max" type="number" step="any" value="12" disabled></label></div><div class="zoom-controls"><button id="zoom-in" class="icon-button" aria-label="放大横轴">＋</button><button id="zoom-out" class="icon-button" aria-label="缩小横轴">−</button><button id="fit-button" class="button compact">全帧</button></div></div>
+        <div class="time-measurement" aria-label="时域峰峰值测量">
+          <div class="measurement-heading"><h4>时域峰峰值 · 最大值 − 最小值</h4><label>测量范围<select id="pp-scope"><option value="visible">当前查看窗口</option><option value="full">整帧有效数据</option></select></label></div>
+          <div id="pp-readouts" class="pp-readouts" aria-live="polite"><p class="side-note">导入后显示当前通道的峰峰值。</p></div>
+          <p id="pp-note" class="side-note">排除 BLANK 无效点，按原始采样值计算，不受 Y 轴裁剪影响。</p>
+        </div>
         <div id="plots" class="plots"><div class="plot-wrap"><canvas id="main-canvas" aria-label="I/Q 波形图"></canvas><div class="canvas-empty"><span class="empty-wave">∿</span><strong>等待第一帧数据</strong><p>可导入刚才保存的收包记录，或加载模拟演示。</p></div></div></div>
         <div class="plot-bottom"><span id="hover-readout">滚轮缩放横轴 · 按住拖动平移</span><span class="legend"><i class="legend-i"></i><span id="legend-i-label">I 实线</span><i class="legend-q"></i><span id="legend-q-label">Q 虚线</span></span></div>
         <div class="range-controls"><label>起始组<input id="range-start" type="number" min="0" value="0" disabled></label><label>显示组数<input id="range-count" type="number" min="1" value="4000" disabled></label><input id="pan-range" type="range" min="0" max="1" value="0" disabled aria-label="移动显示窗口"><output id="range-description">—</output></div>
@@ -85,6 +90,7 @@
   <script src="parser.js"></script>
   <script src="raw-parser.js"></script>
   <script src="plot.js"></script>
+  <script src="measure.js"></script>
   <script src="fft.js"></script>
   <script src="fft-panel.js"></script>
   <script src="app.js"></script>

@@ -6,7 +6,7 @@ $license = Get-Content -LiteralPath (Join-Path $PSScriptRoot 'LICENSE') -Encodin
 $page = $page.Replace('<!doctype html>', "<!doctype html>`n<!--`n$license`n-->")
 $style = Get-Content -LiteralPath (Join-Path $PSScriptRoot 'styles.css') -Encoding utf8 -Raw
 $page = $page.Replace('<link rel="stylesheet" href="styles.css">', "<style>`n$style`n</style>")
-foreach ($name in @('parser.js', 'raw-parser.js', 'plot.js', 'fft.js', 'fft-panel.js', 'app.js')) {
+foreach ($name in @('parser.js', 'raw-parser.js', 'plot.js', 'measure.js', 'fft.js', 'fft-panel.js', 'app.js')) {
     $source = Get-Content -LiteralPath (Join-Path $PSScriptRoot $name) -Encoding utf8 -Raw
     $source = $source -replace '(?i)</script', '<\/script'
     $page = $page.Replace("<script src=`"$name`"></script>", "<script>`n$source`n</script>")

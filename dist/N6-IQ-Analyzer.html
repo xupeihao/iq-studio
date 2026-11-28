@@ -64,6 +64,20 @@ SOFTWARE.
 .plots.compare:has(> .plot-wrap:only-child) { grid-template-columns: 1fr; }
 .fft-y-controls { border-bottom: 1px solid var(--border); padding-bottom: 14px; }
 .fft-y-controls select { padding-block: 6px; font-size: 13px; }
+/* 时域幅值读数与 FFT 控件独立，单位跟随时域 ADC 设置。 */
+.time-measurement { padding: 13px 20px; border-bottom: 1px solid var(--border); background: #0f1e2b; }
+.measurement-heading { display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 8px; margin-bottom: 10px; }
+.measurement-heading h4 { margin: 0; font-size: 14px; font-weight: 500; }
+.measurement-heading label { display: flex; align-items: center; gap: 8px; color: var(--muted); font-size: 13px; }
+.measurement-heading select { font-size: 13px; padding-block: 6px; }
+.pp-readouts { display: grid; grid-template-columns: repeat(auto-fit, minmax(205px, 1fr)); gap: 10px; }
+.pp-card { border: 1px solid #294653; border-radius: 8px; padding: 10px 13px; min-width: 0; font-variant-numeric: tabular-nums; }
+.pp-card > span { color: var(--muted); font-size: 13px; }
+.pp-card strong { display: block; color: var(--cyan); font-size: 22px; margin-top: 4px; overflow-wrap: anywhere; }
+.pp-card p { margin-top: 4px; font-size: 13px; overflow-wrap: anywhere; }
+.pp-card small { display: block; color: var(--muted); font-size: 12px; margin-top: 4px; }
+.time-measurement > .side-note { margin-top: 9px; }
+@media (max-width: 520px) { .time-measurement { padding: 12px; } .pp-readouts { grid-template-columns: 1fr; } }
 
 </style>
 </head>
@@ -110,6 +124,11 @@ SOFTWARE.
       <section class="plot-panel">
         <div class="plot-heading"><div><h3 id="plot-title">CH1 · I / Q</h3><p id="plot-description">纵轴为 FPGA 输出整数码值</p></div><div class="plot-tabs" aria-label="图表布局"><button id="single-view" class="active" aria-pressed="true">单通道</button><button id="compare-view" aria-pressed="false">四路对比</button></div></div>
         <div class="plot-controls"><div class="scale-controls"><label>纵轴<select id="y-mode"><option value="auto">自适应</option><option value="full">最大 Y 轴 · 满量程</option><option value="manual">手动范围</option></select></label><label>最小<input id="y-min" type="number" step="any" value="-12" disabled></label><label>最大<input id="y-max" type="number" step="any" value="12" disabled></label></div><div class="zoom-controls"><button id="zoom-in" class="icon-button" aria-label="放大横轴">＋</button><button id="zoom-out" class="icon-button" aria-label="缩小横轴">−</button><button id="fit-button" class="button compact">全帧</button></div></div>
+        <div class="time-measurement" aria-label="时域峰峰值测量">
+          <div class="measurement-heading"><h4>时域峰峰值 · 最大值 − 最小值</h4><label>测量范围<select id="pp-scope"><option value="visible">当前查看窗口</option><option value="full">整帧有效数据</option></select></label></div>
+          <div id="pp-readouts" class="pp-readouts" aria-live="polite"><p class="side-note">导入后显示当前通道的峰峰值。</p></div>
+          <p id="pp-note" class="side-note">排除 BLANK 无效点，按原始采样值计算，不受 Y 轴裁剪影响。</p>
+        </div>
         <div id="plots" class="plots"><div class="plot-wrap"><canvas id="main-canvas" aria-label="I/Q 波形图"></canvas><div class="canvas-empty"><span class="empty-wave">∿</span><strong>等待第一帧数据</strong><p>可导入刚才保存的收包记录，或加载模拟演示。</p></div></div></div>
         <div class="plot-bottom"><span id="hover-readout">滚轮缩放横轴 · 按住拖动平移</span><span class="legend"><i class="legend-i"></i><span id="legend-i-label">I 实线</span><i class="legend-q"></i><span id="legend-q-label">Q 虚线</span></span></div>
         <div class="range-controls"><label>起始组<input id="range-start" type="number" min="0" value="0" disabled></label><label>显示组数<input id="range-count" type="number" min="1" value="4000" disabled></label><input id="pan-range" type="range" min="0" max="1" value="0" disabled aria-label="移动显示窗口"><output id="range-description">—</output></div>
@@ -568,6 +587,55 @@ SOFTWARE.
  */
 (function (root) {
   'use strict';
+
+  // 时域幅值测量使用完整样本，不使用 Canvas 抽点，也不受 Y 轴显示范围影响。
+  function range(frame, channel, start, count, amplitude = false) {
+    const raw = frame.kind === 'raw', channels = raw ? frame.channels : 4;
+    if (!Number.isInteger(channel) || channel < 0 || channel >= channels || !Number.isInteger(start)
+      || !Number.isInteger(count) || start < 0 || count < 1 || start + count > frame.groups) throw new Error('时域测量范围或通道无效。');
+    const keys = raw ? ['ADC'] : amplitude ? ['幅度'] : ['I', 'Q'];
+    const curves = keys.map(name => ({ name, min: Infinity, max: -Infinity, pp: null }));
+    let valid = 0;
+    // 整帧 RAW 和 I/Q 复用解析时已有的有效点统计，幅度模式仍按 sqrt(I²+Q²) 单独计算。
+    const cached = frame.stats?.[channel];
+    if (start === 0 && count === frame.groups && cached && (raw || !amplitude)) {
+      valid = frame.valid;
+      if (raw) { curves[0].min = cached.min; curves[0].max = cached.max; }
+      else {
+        curves[0].min = cached.iMin; curves[0].max = cached.iMax;
+        curves[1].min = cached.qMin; curves[1].max = cached.qMax;
+      }
+    } else {
+      for (let g = start; g < start + count; g++) {
+        if (frame.blank[g]) continue;
+        valid++;
+        for (let c = 0; c < curves.length; c++) {
+          const at = g * 8 + channel * 2;
+          const value = raw ? frame.adc[g * channels + channel]
+            : amplitude ? Math.hypot(frame.iq[at], frame.iq[at + 1]) : frame.iq[at + c];
+          curves[c].min = Math.min(curves[c].min, value); curves[c].max = Math.max(curves[c].max, value);
+        }
+      }
+    }
+    curves.forEach(curve => {
+      if (valid) curve.pp = curve.max - curve.min;
+      else curve.min = curve.max = null;
+    });
+    return { channel, start, count, valid, curves };
+  }
+  const api = { range };
+  if (typeof module !== 'undefined' && module.exports) module.exports = api;
+  else root.N6Measure = api;
+})(globalThis);
+
+</script>
+  <script>
+/**
+ * @File:
+ * @Description:
+ */
+(function (root) {
+  'use strict';
   const MAX_POINTS = 262144;
 
   // 原地 radix-2 FFT。窗函数、幅度标定和频率估计放在 analyze 中，便于单独验证。
@@ -961,8 +1029,35 @@ SOFTWARE.
     }
   }
 
+  function renderMeasurement() {
+    const full = $('pp-scope').value === 'full';
+    const start = full ? 0 : state.start, count = full ? state.frame.groups : state.count;
+    const visible = state.compare ? channels() : [state.channel], cards = [];
+    const voltage = isRaw() && state.rawUnit !== 'code';
+    const valueUnit = voltage ? state.rawUnit === 'v' ? 'V' : 'mV' : '码';
+    const ppUnit = voltage ? `${valueUnit}pp` : '码';
+    const format = value => value === null ? '—' : !voltage && Number.isInteger(value) ? number(value)
+      : (value * scale()).toFixed(voltage ? state.rawUnit === 'v' ? 6 : 3 : 3);
+    for (const channel of visible) {
+      const measured = N6Measure.range(state.frame, channel, start, count, !isRaw() && state.amplitude);
+      for (const curve of measured.curves) {
+        const card = document.createElement('article'); card.className = 'pp-card';
+        card.dataset.ppChannel = channel; card.dataset.curve = curve.name;
+        const title = document.createElement('span'); title.textContent = `CH${channel + 1} · ${curve.name}${curve.name === '幅度' ? '峰峰差' : '峰峰值'}`;
+        const value = document.createElement('strong'); value.className = 'pp-value'; value.textContent = curve.pp === null ? '—' : `${format(curve.pp)} ${ppUnit}`;
+        const extrema = document.createElement('p'); extrema.className = 'pp-extrema';
+        extrema.textContent = curve.min === null ? '无有效采样点' : `最大 ${format(curve.max)} ${valueUnit} · 最小 ${format(curve.min)} ${valueUnit}`;
+        const points = document.createElement('small'); points.textContent = `有效点 ${number(measured.valid)} / ${number(measured.count)}`;
+        card.append(title, value, extrema, points); cards.push(card);
+      }
+    }
+    $('pp-readouts').replaceChildren(...cards);
+    $('pp-note').textContent = `${full ? '整帧' : '当前窗口'}：组 ${number(start)}～${number(start + count - 1)}。排除 BLANK，测量不受 Y 轴裁剪影响。${voltage ? '电压为 ADC 端等效值，未补偿前级增益。' : ''}`;
+  }
+
   function draw() {
     if (!state.frame) return;
+    renderMeasurement();
     const domain = autoDomain(plots.map(plot => plot.channel));
     plots.forEach(plot => plot.set({ frame: state.frame, channel: plot.channel,
       start: state.start, count: state.count, amplitude: !isRaw() && state.amplitude, domain,
@@ -1137,6 +1232,7 @@ SOFTWARE.
   $('single-view').addEventListener('click', () => setLayout(false)); $('compare-view').addEventListener('click', () => setLayout(true));
   $('measure').addEventListener('change', () => { state.amplitude = $('measure').value === 'amplitude'; requestDraw(); });
   $('show-blank').addEventListener('change', () => { state.showBlank = $('show-blank').checked; if (state.frame) setRange(firstGroup(), state.count); });
+  $('pp-scope').addEventListener('change', requestDraw);
   $('x-unit').addEventListener('change', () => { state.time = $('x-unit').value === 'time'; requestDraw(); });
   $('sample-rate').addEventListener('change', () => {
     const rate = Number($('sample-rate').value);
