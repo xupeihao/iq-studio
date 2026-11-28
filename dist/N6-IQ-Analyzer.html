@@ -112,8 +112,8 @@ SOFTWARE.
       <section class="side-section" id="voltage-settings" hidden>
         <h2>ADC 纵轴</h2>
         <label class="field">显示单位<select id="raw-unit"><option value="code">ADC 整数码值</option><option value="mv">ADC 端等效电压 / mV</option><option value="v">ADC 端等效电压 / V</option></select></label>
-        <label class="field">ADC 差分满量程 / Vpp<input id="full-scale" type="number" min="0.001" max="100" step="0.1" value="2"></label>
-        <p class="side-note">14 位：mV = 码值 × Vpp × 1000 / 16384。默认 2 Vpp 为 AFE5812 标称 ADC 满量程，不是外部参考脚电压，也不是传感器输入满量程；未补偿 LNA/PGA/TVG 增益。</p>
+        <label class="field">ADC 差分满量程 / Vpp<input id="full-scale" type="number" min="0.001" max="100" step="0.1" value="2.4"></label>
+        <p class="side-note">14 位：mV = 码值 × Vpp × 1000 / 16384。默认换算范围 2.4 Vpp（约 ±1.2 V），可按实际满量程或标定值修改。不是参考脚电压或传感器输入范围；未补偿 LNA/PGA/TVG 增益。</p>
       </section>
       <div class="privacy-note"><span>数据留在本机</span><p>无需安装、无需联网。文件只在当前浏览器内解析。</p></div>
     </aside>
@@ -927,7 +927,7 @@ SOFTWARE.
   const state = { frames: [], frame: null, name: '', peer: '', demo: false, channel: 0,
     compare: false, start: 0, count: 4000, showBlank: false, amplitude: false,
     time: false, rate: 500000, yMode: 'auto', yMin: -12, yMax: 12,
-    input: null, rawUnit: 'code', fullScale: 2 };
+    input: null, rawUnit: 'code', fullScale: 2.4 };
   let plots = [], drawPending = false, importGeneration = 0;
   const number = value => value.toLocaleString('en-US');
   const fixed = value => value === null ? '—' : value.toFixed(3);
@@ -1152,7 +1152,7 @@ SOFTWARE.
     $('source-label').textContent = `${demo ? '模拟数据' : (result.peer || 'BIN / 纯 HEX')} · 共 ${state.frames.length} 帧 · 原始数据 ${number(result.sourceBytes)} B`;
     selectFrame(0);
     message(demo ? '当前为模拟演示。导入你的采集记录后可查看实测波形。'
-      : nextRaw ? `RAW 按手动格式载入。${state.frame.framed ? '已核对外壳长度和状态，未做 CRC 校验。' : '只检查整组对齐和码值；无帧壳无法确认整帧收齐。'} CSV 保留 ADC 码值，电压为 ADC 端标称换算。`
+      : nextRaw ? `RAW 按手动格式载入。${state.frame.framed ? '已核对外壳长度和状态，未做 CRC 校验。' : '只检查整组对齐和码值；无帧壳无法确认整帧收齐。'} CSV 保留 ADC 码值，电压按所设 ADC 满量程换算。`
         : `已载入 ${state.frames.length} 个完整帧。V1 无 CRC，当前仅检查长度、帧头帧尾和状态字段。`, false);
   }
 

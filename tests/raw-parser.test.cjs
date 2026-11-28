@@ -33,6 +33,7 @@ for (const channels of [1, 2, 4, 8]) {
 const dc = raw.parseBytes(encode([100, 100, 100, 100], 1), { channels: 1 })[0];
 assert.equal(dc.stats[0].mean, 100); assert.equal(dc.stats[0].rms, 100); assert.equal(dc.stats[0].acRms, 0);
 assert.equal(raw.millivolts(-8192, 2), -1000); assert.equal(raw.millivolts(4096, 2), 500);
+assert.equal(raw.millivolts(-8192, 2.4), -1200); assert.equal(raw.millivolts(4096, 2.4), 600);
 assert.throws(() => raw.millivolts(0, 0));
 assert.throws(() => raw.parseBytes(encode([10000], 1), { channels: 1 }), /14 位/);
 assert.throws(() => raw.parseBytes(new Uint8Array(7)), /整数倍/);

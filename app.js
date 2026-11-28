@@ -8,7 +8,7 @@
   const state = { frames: [], frame: null, name: '', peer: '', demo: false, channel: 0,
     compare: false, start: 0, count: 4000, showBlank: false, amplitude: false,
     time: false, rate: 500000, yMode: 'auto', yMin: -12, yMax: 12,
-    input: null, rawUnit: 'code', fullScale: 2 };
+    input: null, rawUnit: 'code', fullScale: 2.4 };
   let plots = [], drawPending = false, importGeneration = 0;
   const number = value => value.toLocaleString('en-US');
   const fixed = value => value === null ? '—' : value.toFixed(3);
@@ -233,7 +233,7 @@
     $('source-label').textContent = `${demo ? '模拟数据' : (result.peer || 'BIN / 纯 HEX')} · 共 ${state.frames.length} 帧 · 原始数据 ${number(result.sourceBytes)} B`;
     selectFrame(0);
     message(demo ? '当前为模拟演示。导入你的采集记录后可查看实测波形。'
-      : nextRaw ? `RAW 按手动格式载入。${state.frame.framed ? '已核对外壳长度和状态，未做 CRC 校验。' : '只检查整组对齐和码值；无帧壳无法确认整帧收齐。'} CSV 保留 ADC 码值，电压为 ADC 端标称换算。`
+      : nextRaw ? `RAW 按手动格式载入。${state.frame.framed ? '已核对外壳长度和状态，未做 CRC 校验。' : '只检查整组对齐和码值；无帧壳无法确认整帧收齐。'} CSV 保留 ADC 码值，电压按所设 ADC 满量程换算。`
         : `已载入 ${state.frames.length} 个完整帧。V1 无 CRC，当前仅检查长度、帧头帧尾和状态字段。`, false);
   }
 
