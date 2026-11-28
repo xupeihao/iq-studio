@@ -138,10 +138,16 @@ async function main() {
   assert(await evaluate('document.querySelector("#stats-body tr td:nth-child(2)").textContent === "-8192 ～ 0"'));
   await waitFor(() => evaluate('document.querySelector("#pp-readouts .pp-value").textContent === "8,192 码"'), 'RAW code peak-to-peak');
   await select('raw-unit', 'mv');
-  await waitFor(() => evaluate('document.querySelector("#stats-body tr td:nth-child(2)").textContent === "-1200.0000 ～ 0.0000"'), 'ADC voltage scale');
+  await waitFor(() => evaluate('document.querySelector("#stats-body tr td:nth-child(2)").textContent === "-1200.000 ～ 0.000"'), 'ADC voltage scale');
+  assert(await evaluate('document.querySelector("#stats-body tr td:nth-child(4)").textContent === "848.528"'));
   await waitFor(() => evaluate('document.querySelector("#pp-readouts .pp-value").textContent === "1200.000 mVpp"'), 'mVpp');
   await select('raw-unit', 'v');
-  assert(await evaluate('document.querySelector("#stats-body tr td:nth-child(2)").textContent === "-1.2000 ～ 0.0000"'));
+  assert(await evaluate('document.querySelector("#stats-body tr td:nth-child(2)").textContent === "-1.200000 ～ 0.000000"'));
+  assert(await evaluate('document.querySelector("#stats-body tr td:nth-child(4)").textContent === "0.848528" && document.querySelector("#stats-body tr td:nth-child(5)").textContent === "0.600000"'));
+  assert(await evaluate('document.querySelector("#stats-head th:nth-child(4)").textContent === "RMS / V" && document.querySelector("#stats-head th:nth-child(6)").textContent === "峰峰值 / Vpp"'));
+  await select('full-scale', '0.0024');
+  assert(await evaluate('document.querySelector("#stats-body tr td:nth-child(4)").textContent === "0.000849"'));
+  await select('full-scale', '2.4');
   await waitFor(() => evaluate('document.querySelector("#pp-readouts .pp-value").textContent === "1.200000 Vpp"'), 'Vpp');
   await select('range-count', '1');
   await waitFor(() => evaluate('document.querySelector("#pp-readouts .pp-value").textContent === "0.000000 Vpp"'), 'visible Vpp');

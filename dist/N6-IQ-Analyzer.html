@@ -930,7 +930,7 @@ SOFTWARE.
     input: null, rawUnit: 'code', fullScale: 2.4 };
   let plots = [], drawPending = false, importGeneration = 0;
   const number = value => value.toLocaleString('en-US');
-  const fixed = value => value === null ? '—' : value.toFixed(3);
+  const fixed = (value, digits = 3) => value === null ? '—' : value.toFixed(digits);
   const isRaw = () => state.frame?.kind === 'raw';
   const channelCount = () => isRaw() ? state.frame.channels : 4;
   const scale = () => isRaw() && state.rawUnit !== 'code' ? N6Raw.millivolts(1, state.fullScale) / (state.rawUnit === 'v' ? 1000 : 1) : 1;
@@ -1081,17 +1081,20 @@ SOFTWARE.
 
   function renderStats() {
     const frame = state.frame, body = $('stats-body'); body.replaceChildren();
+    const voltageUnit = state.rawUnit === 'v' ? 'V' : state.rawUnit === 'mv' ? 'mV' : '码';
+    const ppUnit = state.rawUnit === 'code' ? '码' : `${voltageUnit}pp`;
+    const digits = state.rawUnit === 'v' ? 6 : 3;
+    const valueText = value => fixed(value === null ? null : value * scale(), digits);
     $('stats-title').textContent = `${channelCount()} 通道统计`;
     $('stats-note').textContent = isRaw() ? `全片段有效组 · ${unit()}；去直流 RMS = 标准差；满量程码点按原始 ±端点统计。`
       : '按全帧有效组计算，始终排除 BLANK 预热数据。';
-    tableRow($('stats-head'), isRaw() ? ['通道', 'ADC 范围', '均值', 'RMS', '去直流 RMS', '峰峰值', '满量程码点']
+    tableRow($('stats-head'), isRaw() ? ['通道', `ADC 范围 / ${voltageUnit}`, `均值 / ${voltageUnit}`, `RMS / ${voltageUnit}`, `去直流 RMS / ${voltageUnit}`, `峰峰值 / ${ppUnit}`, '满量程码点']
       : ['通道', 'I 范围', 'Q 范围', 'I 均值', 'Q 均值', 'I RMS', 'Q RMS'], 'th');
     frame.stats.forEach((s, c) => {
       const tr = document.createElement('tr'); tr.classList.toggle('selected', !state.compare && c === state.channel);
-      const f = value => value === null ? '—' : scale() === 1 ? String(value) : (value * scale()).toFixed(4);
+      const f = value => value === null ? '—' : state.rawUnit === 'code' ? String(value) : valueText(value);
       const values = isRaw() ? [`CH${c + 1}`, frame.valid ? `${f(s.min)} ～ ${f(s.max)}` : '—',
-        fixed(s.mean === null ? null : s.mean * scale()), fixed(s.rms === null ? null : s.rms * scale()),
-        fixed(s.acRms === null ? null : s.acRms * scale()), frame.valid ? f(s.max - s.min) : '—', number(s.railCount)]
+        valueText(s.mean), valueText(s.rms), valueText(s.acRms), frame.valid ? f(s.max - s.min) : '—', number(s.railCount)]
         : [`CH${c + 1}`, frame.valid ? `${s.iMin} ～ ${s.iMax}` : '—', frame.valid ? `${s.qMin} ～ ${s.qMax}` : '—', fixed(s.iMean), fixed(s.qMean), fixed(s.iRms), fixed(s.qRms)];
       tableRow(tr, values);
       body.appendChild(tr);
